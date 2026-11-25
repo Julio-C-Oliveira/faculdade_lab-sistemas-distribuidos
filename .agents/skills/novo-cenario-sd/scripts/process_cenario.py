@@ -1474,6 +1474,75 @@ def write_latex_tables(parsed_data: dict, tabelas_dir: Path):
     (tabelas_dir / "tabelas_geradas.tex").write_text("\n".join(tg).rstrip() + "\n", encoding="utf-8")
 
 
+def _format_evidence_caption(filename: str) -> str:
+    """Gera uma legenda descritiva em português a partir do nome do print de teste/portal."""
+    stem = Path(filename).stem
+    lower = stem.lower()
+    clean = re.sub(r"^(?:teste|portal)[\-_]*\d*[\-_]*", "", lower).replace("-", " ").replace("_", " ").strip()
+    hints = [
+        (("ospf", "neighbor"), "Verificação de adjacências OSPF e estado dos vizinhos no Cisco Packet Tracer"),
+        (("ospf",), "Validação do roteamento OSPF e convergência da tabela de rotas"),
+        (("rib", "route"), "Inspeção da tabela de roteamento IPv4 (RIB) nos roteadores"),
+        (("tracert", "traceroute"), "Rastreamento de rota (traceroute) entre sub-redes distintas"),
+        (("ping",), "Teste de conectividade fim a fim (ICMP ping) entre estações de redes distintas"),
+        (("dhcp",), "Verificação de concessão dinâmica de endereços IPv4 via DHCP"),
+        (("wifi", "wlan", "wireless"), "Validação da associação sem fio (WLAN) e parâmetros TCP/IP obtidos"),
+        (("dns",), "Teste de resolução de nomes autoritativa via servidor DNS"),
+        (("portal", "http", "web"), "Acesso ao portal Web (HTTP) hospedado em servidor da infraestrutura"),
+        (("ftp",), "Teste de transferência/autenticação de arquivos via servidor FTP"),
+        (("ntp",), "Verificação da sincronização de tempo via protocolo NTP"),
+        (("vlan", "trunk"), "Auditoria de segmentação por VLANs e enlaces trunk 802.1Q"),
+    ]
+    for keys, desc in hints:
+        if all(k in lower for k in keys):
+            detail = f" ({clean})" if clean else ""
+            return f"{desc}{detail}"
+    label_txt = clean.capitalize() if clean else stem.replace("_", " ")
+    return f"Evidência experimental: {label_txt}"
+
+
+def write_evidences_tex(pics_dir: Path, tabelas_dir: Path):
+    """Varre relatorio/pics/ por prints teste_* e portal_* e gera tabelas/evidencias.tex."""
+    tabelas_dir.mkdir(parents=True, exist_ok=True)
+    ev_files = sorted(
+        [
+            p
+            for p in pics_dir.iterdir()
+            if p.is_file()
+            and p.suffix.lower() in (".png", ".jpg", ".jpeg")
+            and p.name.lower().startswith(("teste_", "portal_"))
+        ],
+        key=lambda p: natural_key(p.name),
+    ) if pics_dir.exists() else []
+
+    if not ev_files:
+        content = (
+            r"\noindent\textit{Nenhuma captura de tela (\texttt{teste\_*.png} ou \texttt{portal\_*.png}) "
+            r"foi adicionada em \texttt{relatorio/pics/} até o momento. Ao salvar as evidências capturadas "
+            r"no Cisco Packet Tracer nesta pasta e recompilar com \texttt{--package}, as figuras serão "
+            r"incorporadas automaticamente nesta seção.}\par" + "\n"
+        )
+        (tabelas_dir / "evidencias.tex").write_text(content, encoding="utf-8")
+        return
+
+    lines = []
+    for idx, f in enumerate(ev_files, 1):
+        cap = latex_escape(_format_evidence_caption(f.name))
+        safe_lbl = re.sub(r"[^a-zA-Z0-9]+", "_", f.stem).strip("_")
+        lines.extend(
+            [
+                r"\begin{figure}[H]",
+                r"    \centering",
+                f"    \\includegraphics[width=0.86\\linewidth]{{pics/{f.name}}}",
+                f"    \\caption{{{cap}.}}",
+                f"    \\label{{fig:ev_{idx}_{safe_lbl}}}",
+                r"\end{figure}",
+                "",
+            ]
+        )
+    (tabelas_dir / "evidencias.tex").write_text("\n".join(lines), encoding="utf-8")
+
+
 def write_analysis_md_and_html(parsed_data: dict, analise_dir: Path, num_int: int):
     analise_dir.mkdir(parents=True, exist_ok=True)
     sec9 = build_9_sections_data(parsed_data)
@@ -1747,7 +1816,7 @@ def write_analysis_md_and_html(parsed_data: dict, analise_dir: Path, num_int: in
 
 def render_topology_diagram(parsed_data: dict, output_png: Path) -> bool:
     try:
-        from PIL import Image, ImageDraw
+        from PIL import Image, ImageDraw, ImageFont
     except ImportError:
         return False
 
@@ -1759,7 +1828,12 @@ def render_topology_diagram(parsed_data: dict, output_png: Path) -> bool:
     devs = [
         d
         for d in parsed_data["devices"]
-        if d["name"] in connected_names or d["type"] in ("Router", "Switch", "Multilayer Switch") or d["type"] in END_HOST_TYPES
+        if (
+            d["name"] in connected_names
+            or d["type"] in ("Router", "Switch", "Multilayer Switch", "AccessPoint")
+            or d["type"] in END_HOST_TYPES
+        )
+        and d["type"] not in IGNORED_DEVICE_TYPES
     ]
     if not devs:
         return False
@@ -1774,41 +1848,233 @@ def render_topology_diagram(parsed_data: dict, output_png: Path) -> bool:
     span_x = max(max_x - min_x, 100.0)
     span_y = max(max_y - min_y, 100.0)
 
-    width, height = 1400, 900
-    pad = 110
+    width, height = 1600, 1040
+    pad_x, pad_top, pad_bot = 130, 110, 140
 
     def to_px(x: float, y: float) -> tuple:
-        px = int(pad + ((x - min_x) / span_x) * (width - 2 * pad))
-        py = int(pad + ((y - min_y) / span_y) * (height - 2 * pad))
+        px = int(pad_x + ((x - min_x) / span_x) * (width - 2 * pad_x))
+        py = int(pad_top + ((y - min_y) / span_y) * (height - pad_top - pad_bot))
         return px, py
 
-    img = Image.new("RGB", (width, height), (255, 255, 255))
-    draw = ImageDraw.Draw(img)
-    dev_pos = {d["name"]: to_px(d["x"], d["y"]) for d in devs}
+    def _load_font(size: int, bold: bool = False):
+        candidates = (
+            [
+                "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            ]
+            if bold
+            else [
+                "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            ]
+        )
+        for fp in candidates:
+            try:
+                return ImageFont.truetype(fp, size)
+            except Exception:
+                pass
+        return ImageFont.load_default()
 
+    font_title = _load_font(20, bold=True)
+    font_sub = _load_font(13, bold=False)
+    font_lbl = _load_font(13, bold=True)
+    font_small = _load_font(11, bold=False)
+
+    img = Image.new("RGB", (width, height), (249, 250, 252))
+    draw = ImageDraw.Draw(img, "RGBA")
+    dev_pos = {d["name"]: to_px(d["x"], d["y"]) for d in devs}
+    dev_by_name = {d["name"]: d for d in devs}
+
+    # Associar sub-rede LAN a cada dispositivo para desenhar zonas coloridas de fundo
+    subnet_palette = [
+        ((255, 248, 214, 175), (218, 178, 50, 210)),   # Amarelo suave
+        ((237, 228, 252, 175), (146, 112, 198, 210)),  # Lilás suave
+        ((224, 247, 232, 175), (62, 158, 102, 210)),   # Verde suave
+        ((254, 228, 228, 175), (206, 86, 86, 210)),    # Vermelho suave
+        ((224, 240, 254, 175), (72, 134, 198, 210)),   # Azul suave
+    ]
+    pc_info = {p["pc"]: p for p in parsed_data.get("pcs", [])}
+    gw_to_sub = {}
+    for rif in parsed_data.get("router_ifaces", []):
+        if not rif["iface"].startswith("Vlan"):
+            gw_to_sub[rif["ip"]] = rif["subnet"]
+
+    lan_groups = {}
+    subnet_pool_names = {}
+    for d in parsed_data.get("devices", []):
+        for pool in d.get("config", {}).get("dhcp_pools", []):
+            if pool.get("network"):
+                parts = pool["network"].split()
+                if len(parts) == 2:
+                    subnet_pool_names[ip_to_subnet(parts[0], parts[1])] = pool.get("name", "").lower()
+
+    for d in devs:
+        if d["type"] in END_HOST_TYPES:
+            p_inf = pc_info.get(d["name"], {})
+            net_raw = p_inf.get("network", "").replace(" (inferida)", "").strip()
+            if net_raw and net_raw != "—":
+                lan_groups.setdefault(net_raw, []).append(d["name"])
+    # Incluir switches/APs conectados a hosts daquela sub-rede
+    for l in parsed_data["links"]:
+        d1, d2 = l["from_dev"], l["to_dev"]
+        for net_s, members in list(lan_groups.items()):
+            if d1 in members and dev_by_name.get(d2, {}).get("type") in ("Switch", "AccessPoint") and d2 not in members:
+                members.append(d2)
+            elif d2 in members and dev_by_name.get(d1, {}).get("type") in ("Switch", "AccessPoint") and d1 not in members:
+                members.append(d1)
+
+    color_by_name = {
+        "amarel": subnet_palette[0],
+        "lila": subnet_palette[1],
+        "roxo": subnet_palette[1],
+        "verd": subnet_palette[2],
+        "vermelh": subnet_palette[3],
+        "azul": subnet_palette[4],
+    }
+
+    for idx_s, (net_s, members) in enumerate(sorted(lan_groups.items())):
+        pts = [dev_pos[m] for m in members if m in dev_pos]
+        if len(pts) < 2:
+            continue
+        x0 = max(25, min(p[0] for p in pts) - 68)
+        y0 = max(65, min(p[1] for p in pts) - 52)
+        x1 = min(width - 25, max(p[0] for p in pts) + 68)
+        y1 = min(height - 72, max(p[1] for p in pts) + 70)
+        pname = subnet_pool_names.get(net_s, "")
+        matched_pal = next((pal for key, pal in color_by_name.items() if key in pname), None)
+        fill_c, border_c = matched_pal if matched_pal else subnet_palette[idx_s % len(subnet_palette)]
+        draw.rounded_rectangle([x0, y0, x1, y1], radius=18, fill=fill_c, outline=border_c, width=2)
+        badge_txt = f"LAN {net_s}"
+        bw = len(badge_txt) * 7 + 16
+        draw.rounded_rectangle([x0 + 8, y0 + 6, x0 + 8 + bw, y0 + 26], radius=6, fill=(255, 255, 255, 225), outline=border_c, width=1)
+        draw.text((x0 + 14, y0 + 9), badge_txt, fill=border_c[:3], font=font_lbl)
+
+    def _draw_dashed(p1, p2, color, dash=10, gap=7, w=2):
+        dx, dy = p2[0] - p1[0], p2[1] - p1[1]
+        dist = (dx * dx + dy * dy) ** 0.5
+        if dist < 1:
+            return
+        steps = int(dist // (dash + gap)) + 1
+        for i in range(steps):
+            t0 = (i * (dash + gap)) / dist
+            t1 = min(1.0, (i * (dash + gap) + dash) / dist)
+            if t0 >= 1.0:
+                break
+            sx, sy = p1[0] + dx * t0, p1[1] + dy * t0
+            ex, ey = p1[0] + dx * t1, p1[1] + dy * t1
+            draw.line([(sx, sy), (ex, ey)], fill=color, width=w)
+
+    # Desenhar enlaces físicos
     for l in parsed_data["links"]:
         p1 = dev_pos.get(l["from_dev"])
         p2 = dev_pos.get(l["to_dev"])
         if not p1 or not p2:
             continue
-        is_serial = "Serial" in l["from_port"] or "Serial" in l["to_port"]
-        color = (200, 40, 40) if is_serial else (60, 60, 60)
-        draw.line([p1, p2], fill=color, width=3 if is_serial else 2)
+        ctype = l.get("cable_type", "")
+        is_serial = "Serial" in l["from_port"] or "Serial" in l["to_port"] or ctype == "Serial"
+        is_fiber = "MultiMode" in ctype or "SingleMode" in ctype or "Fibra" in ctype
+        is_console = "Console" in l["from_port"] or "Console" in l["to_port"] or "RollOver" in ctype
+        if is_serial:
+            draw.line([p1, p2], fill=(205, 48, 48), width=3)
+        elif is_fiber:
+            draw.line([p1, p2], fill=(224, 122, 24), width=4)
+        elif is_console:
+            _draw_dashed(p1, p2, (110, 150, 195), dash=8, gap=6, w=2)
+        else:
+            draw.line([p1, p2], fill=(75, 85, 99), width=2)
 
+        # Rótulo discreto no enlace entre roteadores (sub-rede e banda)
+        d1_t = dev_by_name.get(l["from_dev"], {}).get("type")
+        d2_t = dev_by_name.get(l["to_dev"], {}).get("type")
+        if d1_t == "Router" and d2_t == "Router":
+            mx, my = (p1[0] + p2[0]) // 2, (p1[1] + p2[1]) // 2
+            rif_match = next(
+                (r for r in parsed_data.get("router_ifaces", []) if r["dev_name"] == l["from_dev"] and r["iface"] == l["from_port"]),
+                None,
+            )
+            if rif_match:
+                tag = f"{rif_match['subnet']} ({rif_match['bw']})"
+                tw = len(tag) * 6 + 10
+                draw.rounded_rectangle([mx - tw // 2, my - 10, mx + tw // 2, my + 10], radius=5, fill=(255, 255, 255, 235), outline=(180, 185, 195), width=1)
+                draw.text((mx - tw // 2 + 5, my - 6), tag, fill=(40, 45, 55), font=font_small)
+
+    # Desenhar associações sem fio (Wireless0 -> AccessPoint mais próximo da mesma sub-rede)
+    aps = [d for d in devs if d["type"] == "AccessPoint"]
+    for d in devs:
+        p_inf = pc_info.get(d["name"], {})
+        if p_inf.get("iface_full") == "Wireless0" and d["name"] not in connected_names and aps:
+            host_net = p_inf.get("network", "").replace(" (inferida)", "").strip()
+            same_net_aps = [a for a in aps if a["name"] in lan_groups.get(host_net, [])]
+            target_ap = same_net_aps[0] if same_net_aps else min(aps, key=lambda a: (a["x"] - d["x"]) ** 2 + (a["y"] - d["y"]) ** 2)
+            _draw_dashed(dev_pos[d["name"]], dev_pos[target_ap["name"]], (13, 148, 136), dash=6, gap=6, w=2)
+
+    # Desenhar dispositivos
     for d in devs:
         cx, cy = dev_pos[d["name"]]
         dtype = d["type"]
-        label = f"{d['hostname']}" if d["hostname"] not in ("—", d["name"]) and dtype == "Router" else d["name"]
+        label = d["hostname"] if d["hostname"] not in ("—", d["name"]) and dtype == "Router" else d["name"]
+        sub_label = ""
         if dtype == "Router":
-            r = 26
-            draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(45, 110, 180), outline=(20, 50, 90), width=3)
+            r = 25
+            draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(37, 99, 235), outline=(23, 55, 140), width=3)
+            draw.line([(cx - 12, cy), (cx + 12, cy)], fill=(255, 255, 255), width=2)
+            draw.line([(cx, cy - 12), (cx, cy + 12)], fill=(255, 255, 255), width=2)
         elif "Switch" in dtype:
-            w, h = 30, 20
-            draw.rectangle([cx - w, cy - h, cx + w, cy + h], fill=(50, 155, 95), outline=(25, 80, 50), width=3)
+            w, h = 28, 17
+            draw.rounded_rectangle([cx - w, cy - h, cx + w, cy + h], radius=5, fill=(22, 163, 74), outline=(14, 98, 45), width=3)
+            draw.line([(cx - 14, cy - 5), (cx + 14, cy - 5)], fill=(255, 255, 255), width=2)
+            draw.line([(cx - 14, cy + 5), (cx + 14, cy + 5)], fill=(255, 255, 255), width=2)
+        elif dtype == "Server":
+            w, h = 18, 22
+            draw.rounded_rectangle([cx - w, cy - h, cx + w, cy + h], radius=4, fill=(79, 70, 229), outline=(49, 46, 129), width=2)
+            for oy in (-10, 0, 10):
+                draw.line([(cx - 10, cy + oy), (cx + 10, cy + oy)], fill=(224, 231, 255), width=2)
+            p_inf = pc_info.get(d["name"], {})
+            if p_inf.get("addressing") and p_inf["addressing"] != "DHCP":
+                sub_label = p_inf["addressing"]
+        elif dtype == "AccessPoint":
+            r = 18
+            draw.rounded_rectangle([cx - r, cy - r, cx + r, cy + r], radius=8, fill=(13, 148, 136), outline=(17, 94, 89), width=2)
+            draw.arc([cx - 12, cy - 12, cx + 12, cy + 12], start=210, end=330, fill=(255, 255, 255), width=2)
+            draw.ellipse([cx - 3, cy + 2, cx + 3, cy + 8], fill=(255, 255, 255))
         else:
-            w, h = 22, 18
-            draw.rectangle([cx - w, cy - h, cx + w, cy + h], fill=(120, 130, 140), outline=(60, 65, 70), width=2)
-        draw.text((cx - 18, cy + 30), label, fill=(20, 20, 20))
+            w, h = 20, 15
+            draw.rounded_rectangle([cx - w, cy - h, cx + w, cy + h], radius=4, fill=(100, 116, 139), outline=(51, 65, 85), width=2)
+            p_inf = pc_info.get(d["name"], {})
+            if p_inf.get("addressing") and p_inf["addressing"] != "DHCP":
+                sub_label = p_inf["addressing"]
+            elif p_inf.get("iface_full") == "Wireless0":
+                sub_label = "DHCP (Wi-Fi)"
+
+        lbl_x = cx - min(len(label) * 3.5, 65)
+        draw.text((int(lbl_x), cy + 26), label, fill=(15, 23, 42), font=font_lbl)
+        if sub_label:
+            sl_x = cx - min(len(sub_label) * 3.2, 65)
+            draw.text((int(sl_x), cy + 41), sub_label, fill=(71, 85, 105), font=font_small)
+
+    # Cabeçalho e Legenda
+    draw.rectangle([0, 0, width, 48], fill=(30, 41, 59))
+    protos_str = ", ".join(parsed_data.get("protocols") or ["Rede Local"])
+    draw.text((24, 13), f"Topologia Lógica e Física — PT v{parsed_data.get('version', '')} | Protocolos: {protos_str}", fill=(255, 255, 255), font=font_title)
+
+    draw.rectangle([0, height - 56, width, height], fill=(241, 245, 249))
+    draw.line([(0, height - 56), (width, height - 56)], fill=(203, 213, 225), width=2)
+    legend_items = [
+        ("Roteador", (37, 99, 235)),
+        ("Switch", (22, 163, 74)),
+        ("Servidor", (79, 70, 229)),
+        ("Access Point", (13, 148, 136)),
+        ("Host/Terminal", (100, 116, 139)),
+        ("Fibra (1 Gb/s)", (224, 122, 24)),
+        ("Ethernet", (75, 85, 99)),
+        ("Console (Rollover)", (110, 150, 195)),
+        ("Wi-Fi", (13, 148, 136)),
+    ]
+    lx = 30
+    for txt, col in legend_items:
+        draw.rectangle([lx, height - 35, lx + 16, height - 19], fill=col)
+        draw.text((lx + 22, height - 35), txt, fill=(30, 41, 59), font=font_sub)
+        lx += len(txt) * 8 + 48
 
     output_png.parent.mkdir(parents=True, exist_ok=True)
     img.save(output_png, "PNG")
@@ -1823,6 +2089,7 @@ def ensure_latex_files_and_readme(parsed_data: dict, cenario_dir: Path, num_int:
 
     # 1. main.tex
     main_tex = rel_dir / "main.tex"
+    conclusion_line = r"\input{sections/conclusion}" if num_int >= 4 else r"% \input{sections/conclusion}"
     if not main_tex.exists() or force_regen:
         main_tex.write_text(
             rf"""\documentclass[a4paper, 12pt]{{article}}
@@ -1884,7 +2151,7 @@ def ensure_latex_files_and_readme(parsed_data: dict, cenario_dir: Path, num_int:
 
 \input{{sections/introduction}}
 \input{{sections/body}}
-% \input{{sections/conclusion}}
+{conclusion_line}
 % \input{{sections/appendix}}
 \input{{sections/references}}
 
@@ -2041,6 +2308,15 @@ A Tabela~\ref{{tab:vlans}} apresenta o mapeamento das redes locais virtuais (VLA
 \label{{tab:vlans}}
 \end{{table}}
 """
+            evidencias_sec_tex = ""
+            if num_int >= 4:
+                evidencias_sec_tex = r"""
+\subsection{Testes e Validação Experimental}
+
+As figuras a seguir documentam as evidências experimentais coletadas no Cisco Packet Tracer (topologia, testes de conectividade, roteamento, serviços de rede e aplicação):
+
+\input{sections/tabelas/evidencias.tex}
+"""
             body_tex.write_text(
                 rf"""\section{{ARQUITETURA DA INFRAESTRUTURA}}
 
@@ -2099,13 +2375,63 @@ Protocolos e mecanismos de rede identificados na auditoria da topologia: \textbf
 \subsection{{Base de Informações de Roteamento (RIB)}}
 
 \input{{sections/tabelas/rib.tex}}
-
+{evidencias_sec_tex}
 \subsection{{Configurações Essenciais dos Ativos (Running-Configs)}}
 
 \input{{sections/tabelas/configs.tex}}
 """,
                 encoding="utf-8",
             )
+
+    # 3b. conclusion.tex e evidencias.tex (para Cenário >= 04)
+    if num_int >= 4:
+        write_evidences_tex(rel_dir / "pics", sec_dir / "tabelas")
+    conclusion_tex = sec_dir / "conclusion.tex"
+    is_stub_conclusion = conclusion_tex.exists() and "..." in conclusion_tex.read_text(encoding="utf-8")
+    if num_int >= 4 and (not conclusion_tex.exists() or force_regen or is_stub_conclusion):
+        has_aps = any(d["type"] == "AccessPoint" for d in parsed_data["devices"])
+        has_ospf = "OSPF" in parsed_data["protocols"]
+        has_dhcp = "DHCP" in parsed_data["protocols"]
+        obs_items = []
+        if has_ospf:
+            obs_items.append(
+                r"\item \textbf{Métricas OSPF e Banda de Referência:} Sob a largura de banda de referência padrão do Cisco IOS (100~Mb/s), enlaces FastEthernet e GigabitEthernet recebem o mesmo custo unitário ($1$). Recomenda-se ajustar \texttt{auto-cost reference-bandwidth 1000} caso enlaces heterogêneos precisem ser diferenciados."
+            )
+        if not has_custom_vlans and switches:
+            obs_items.append(
+                r"\item \textbf{Segmentação L2 e Endurecimento (Hardening):} As portas de acesso operam exclusivamente na \texttt{VLAN 1} padrão e o acesso administrativo não restringe conexões VTY a SSH (\texttt{transport input ssh})."
+            )
+        if has_aps:
+            obs_items.append(
+                r"\item \textbf{Segurança da Camada Sem Fio:} Os pontos de acesso devem operar com autenticação WPA2-PSK e criptografia AES em ambientes de produção para evitar acesso não autorizado às sub-redes locais."
+            )
+        if not obs_items:
+            obs_items.append(
+                r"\item \textbf{Endurecimento Operacional:} Recomenda-se adotar autenticação forte nas interfaces de gerência, criptografia de senhas (\texttt{service password-encryption}) e monitoramento centralizado via Syslog/NTP."
+            )
+        obs_block = "\n  ".join(obs_items)
+        routing_summary = "roteamento dinâmico OSPF com convergência automática" if has_ospf else "encaminhamento configurado entre os segmentos"
+        dhcp_summary = "concessão dinâmica via pools DHCP com faixas de exclusão dedicadas" if has_dhcp else "endereçamento estático consistente nas interfaces"
+        conclusion_tex.write_text(
+            rf"""\section{{CONCLUSÃO}}
+
+\subsection{{Síntese dos Resultados Alcançados}}
+
+A modelagem e a auditoria técnica do Cenário {num_str} no Cisco Packet Tracer (v{pt_ver_short}) confirmaram a integração coerente entre os {len(parsed_data['devices'])} dispositivos e os {len(parsed_data['links'])} enlaces físicos distribuídos em {len(parsed_data['subnets'])} sub-redes IPv4. Os mecanismos de \textbf{{{protos}}} foram verificados em nível de configuração, demonstrando {routing_summary} e {dhcp_summary}, assegurando a comunicação fim a fim entre todos os domínios de rede e serviços implementados.
+
+\subsection{{Análise Crítica e Observações Técnicas}}
+
+A inspeção sistemática das configurações extraídas (\textit{{running-configs}} e parâmetros dos nós finais) permitiu identificar pontos de atenção relevantes para a operação em ambiente real:
+\begin{{itemize}}[leftmargin=2em]
+  {obs_block}
+\end{{itemize}}
+
+\subsection{{Recomendações e Trabalhos Futuros}}
+
+Como evolução natural desta arquitetura, sugere-se a habilitação de acesso remoto cifrado via SSHv2, a segregação de tráfego administrativo em VLAN dedicada de gerência, a padronização de sincronização horária (NTP) nos ativos de camada 3 e a realização de testes periódicos de tolerância a falhas com simulação de queda de enlaces no núcleo.
+""",
+            encoding="utf-8",
+        )
 
     # 4. README.md do cenário
     readme_cenario = cenario_dir / "README.md"
@@ -2325,9 +2651,13 @@ def fallback_parsed_data_from_archive(tab_dir: Path, analise_dir: Path) -> dict:
 
 def compile_and_package(cenario_dir: Path, num_str: str) -> bool:
     rel_dir = cenario_dir / "relatorio"
+    pics_dir = rel_dir / "pics"
+    tab_dir = rel_dir / "sections" / "tabelas"
     entregas_dir = cenario_dir / "entregas"
     pt_dir = cenario_dir / "packet_tracer"
     entregas_dir.mkdir(parents=True, exist_ok=True)
+    if int(num_str) >= 4 or (tab_dir / "evidencias.tex").exists():
+        write_evidences_tex(pics_dir, tab_dir)
 
     print(f"[*] Compilando LaTeX em {rel_dir} (2 passadas pdflatex)...")
     for pass_num in (1, 2):
@@ -2471,10 +2801,11 @@ def main():
                         shutil.copy2(f, xml_target)
                     elif ext in (".png", ".jpg", ".jpeg") and f.name != "Logo_UFPA.png":
                         is_web_asset_dir = bool(rel_parts & {"fotos", "web", "http", "www", "assets"})
-                        is_diagram_name = any(k in f.stem.lower() for k in ("cenario", "topologia", "diagram", "ideal", "real", "portal", "rede"))
+                        is_evidence = f.name.lower().startswith(("teste_", "portal_"))
+                        is_diagram_name = any(k in f.stem.lower() for k in ("cenario", "topologia", "diagram", "ideal", "real", "portal", "rede", "teste"))
                         if not is_web_asset_dir and (ext == ".png" or is_diagram_name):
                             shutil.copy2(f, pics_dir / f.name)
-                            if ext == ".png" and not (pics_dir / "cenario_real.png").exists():
+                            if ext == ".png" and not is_evidence and not (pics_dir / "cenario_real.png").exists():
                                 shutil.copy2(f, pics_dir / "cenario_real.png")
                     elif ext in (".md", ".html"):
                         shutil.copy2(f, analise_dir / f.name)
@@ -2514,6 +2845,8 @@ def main():
             f"protocolos={parsed_data['protocols']}"
         )
         write_latex_tables(parsed_data, tab_dir)
+        if num_int >= 4 or (tab_dir / "evidencias.tex").exists():
+            write_evidences_tex(pics_dir, tab_dir)
         write_analysis_md_and_html(parsed_data, analise_dir, num_int)
         if not (pics_dir / "cenario_real.png").exists():
             ok_img = render_topology_diagram(parsed_data, pics_dir / "cenario_real.png")

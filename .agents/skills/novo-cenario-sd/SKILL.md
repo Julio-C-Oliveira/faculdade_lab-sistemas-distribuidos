@@ -58,15 +58,15 @@ O script realiza automaticamente:
    - Calcula automaticamente a **RIB esperada** por menor caminho (Dijkstra com ECMP) sobre a topologia real.
    - Gera/sobrescreve as tabelas LaTeX encapsuladas em `cenario_XX/relatorio/sections/tabelas/` (`ifaces.tex`, `switchports.tex`, `pcs.tex`, `rib.tex`, `configs.tex`, `tabelas_geradas.tex`).
    - Gera os relatórios analíticos completos de **9 seções** em `cenario_XX/analise/relatorio_cenarioXX_equipe8_lab_SD.md` e `.html` (estilizado com CSS `.rpt`).
-6. **Diagrama Visual da Topologia (`pics/cenario_real.png`)**:
-   - Se o pacote em `archives/` trouxer imagens (`.png`/`.jpg`), copia para `cenario_XX/relatorio/pics/`.
-   - Se não houver nenhuma imagem, renderiza automaticamente `cenario_real.png` a partir das coordenadas lógicas $(x, y)$ e links do `.xml`.
-7. **Relatório LaTeX Inteligente e `README.md`**:
-   - Gera `cenario_XX/relatorio/main.tex` com capa padrão UFPA (`XXº Relatório`), `introduction.tex` e `body.tex` (com detecção automática de topologias Núcleo WAN vs. Roteadores de Borda, cálculo de métricas OSPF e DHCP) e `cenario_XX/README.md` com o modelo de e-mail pronto.
+6. **Diagrama Visual da Topologia (`pics/cenario_real.png`) e Evidências de Testes (`pics/teste_*.png` / `pics/portal_*.png`)**:
+   - Se o pacote em `archives/` ou a pasta `cenario_XX/relatorio/pics/` trouxer capturas reais do Packet Tracer (`cenario_real.png`, `teste_*.png`, `portal_*.png`), preserva e incorpora automaticamente todas elas (gerando `sections/tabelas/evidencias.tex` ao rodar o script ou `--package`).
+   - Se não houver `cenario_real.png` no pacote, renderiza automaticamente um diagrama colorido por sub-redes e meios físicos a partir das coordenadas lógicas $(x, y)$, links e hosts do `.xml`.
+7. **Relatório LaTeX Inteligente, Conclusão Efetiva e `README.md`**:
+   - Gera `cenario_XX/relatorio/main.tex` com capa padrão UFPA (`XXº Relatório`), `introduction.tex`, `body.tex` (incluindo seção de Testes e Validação Experimental), `conclusion.tex` efetiva (habilitada no `main.tex` para cenários $\ge 04$) e `cenario_XX/README.md` com o modelo de e-mail pronto.
 
 ---
 
-### Passo 2: Redigir/Refinar `sections/introduction.tex` e `sections/body.tex`
+### Passo 2: Redigir/Refinar `sections/introduction.tex`, `sections/body.tex` e `sections/conclusion.tex`
 
 Após rodar `process_cenario.py`, leia o resumo impresso pelo script (e `cenario_XX/analise/relatorio_cenarioXX_equipe8_lab_SD.md`) e refine os arquivos:
 - `cenario_XX/relatorio/sections/introduction.tex`:
@@ -75,8 +75,10 @@ Após rodar `process_cenario.py`, leia o resumo impresso pelo script (e `cenario
   - Descreva a arquitetura física e lógica (quantidade exata de roteadores, switches, PCs e enlaces do XML).
   - Inclua a figura da topologia (`pics/cenario_real.png`).
   - Inclua e comente as tabelas geradas em `sections/tabelas/` (`ifaces.tex`, `switchports.tex`, `pcs.tex`, `vlans.tex` se houver VLANs).
-  - Dedique seções específicas aos protocolos ativos detectados no XML (ex: cálculo de métricas e tabela `rib.tex`, escopos DHCP, segmentação VLAN/Trunk, ACLs ou NAT) e finalize com `\input{sections/tabelas/configs.tex}`.
+  - Dedique seções específicas aos protocolos ativos detectados no XML (ex: cálculo de métricas e tabela `rib.tex`, escopos DHCP, segmentação VLAN/Trunk, ACLs ou NAT), inclua `\subsection{Testes e Validação Experimental}` com `\input{sections/tabelas/evidencias.tex}` (onde prints `teste_*.png` e `portal_*.png` adicionados em `pics/` entram automaticamente) e finalize com `\input{sections/tabelas/configs.tex}`.
   - **Regra Crítica**: Jamais mencione protocolos que não estejam presentes no `.xml` real.
+- `cenario_XX/relatorio/sections/conclusion.tex` (habilitada em `main.tex` via `\input{sections/conclusion}`):
+  - Redija uma conclusão efetiva dividida em: (1) síntese dos resultados alcançados frente aos objetivos do cenário, (2) análise crítica e limitações/observações técnicas verificadas no `.xml` real, e (3) recomendações práticas e trabalhos futuros.
 
 ---
 

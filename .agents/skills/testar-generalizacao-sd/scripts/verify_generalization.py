@@ -293,8 +293,10 @@ def validate_scenario(cenario_num: int, xml_path: Path, cenario_dir: Path = None
             if (c1_rel / "pics" / "Logo_UFPA.png").exists():
                 shutil.copy2(c1_rel / "pics" / "Logo_UFPA.png", pics_dir / "Logo_UFPA.png")
             for sfile in ("references.tex", "references.bib", "conclusion.tex", "appendix.tex"):
-                if (c1_rel / "sections" / sfile).exists():
-                    shutil.copy2(c1_rel / "sections" / sfile, sec_dir / sfile)
+                src_s = c1_rel / "sections" / sfile
+                dst_s = sec_dir / sfile
+                if src_s.exists() and (sfile != "conclusion.tex" or not dst_s.exists()):
+                    shutil.copy2(src_s, dst_s)
             res = subprocess.run(
                 ["pdflatex", "-interaction=nonstopmode", "main.tex"],
                 cwd=tmp_path / "relatorio",

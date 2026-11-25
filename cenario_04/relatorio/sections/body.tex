@@ -107,6 +107,30 @@ Servidor & Endereço IPv4 & FQDN (TTL 86400s) & Serviços Habilitados \\
 
 Além da resolução de nomes via \texttt{DNS-WEB Server\_1} e da hospedagem de páginas HTML temáticas com galerias de imagens em todos os quatro nós, o servidor \texttt{FTP-WEB Server\_2} disponibiliza transferência de arquivos autenticada (contas \texttt{cisco} e \texttt{equipe08} com permissões completas \texttt{RWDNL}) e o servidor \texttt{NTP-WEB Server\_3} provê sincronização horária de rede via protocolo NTP.
 
+\subsection{Testes e Validação Experimental}
+
+Para comprovar o comportamento operacional da topologia no Cisco Packet Tracer, a Tabela~\ref{tab:plano_testes} organiza a bateria de verificações experimentais associadas a cada camada e serviço configurado no Cenário 04.
+
+\begin{table}[H]
+\centering
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{3.0cm}p{4.6cm}p{7.4cm}@{}}
+\toprule
+Categoria & Alvo / Comando & Critério de Validação Esperado \\
+\midrule
+Adjacência OSPF e RIB & \texttt{show ip ospf neighbor}, \texttt{show ip route} & Vizinhança \texttt{FULL} entre \texttt{1.1.1.1}, \texttt{2.2.2.2} e \texttt{3.3.3.3}; rotas \texttt{O} com métrica 2 e ECMP nos links opostos. \\
+Conectividade L3 & \texttt{ping} e \texttt{tracert} entre \texttt{PC0} (\texttt{192.168.0.3}) e \texttt{PC4}--\texttt{PC7} & Resposta ICMP sem perda de pacotes atravessando o núcleo óptico em 2 saltos de roteamento. \\
+DHCP e Wi-Fi & \texttt{ipconfig /all} em \texttt{Laptop3}, \texttt{Tablet PC0}, \texttt{Laptop4}, \texttt{Tablet PC1} & Concessão fora da faixa excluída (\texttt{.1}--\texttt{.10}), máscara correta, gateway e DNS \texttt{192.168.0.1}. \\
+DNS e Web HTTP & Navegador para \texttt{http://server1.lab.local} a \texttt{server4.lab.local} & Resolução via \texttt{192.168.0.1} e carregamento dos portais temáticos (CR7, Sabrina, 2Pac e Ulisses). \\
+FTP e NTP & \texttt{ftp server2.lab.local} (\texttt{equipe08}); serviço NTP em \texttt{172.26.0.3} & Autenticação FTP com permissão \texttt{RWDNL} e serviço NTP ativo respondendo na \texttt{REDE\_VERMELHA}. \\
+\bottomrule
+\end{tabular}
+\caption{Matriz de testes experimentais previstos para validação da topologia no Packet Tracer.}
+\label{tab:plano_testes}
+\end{table}
+
+\input{sections/tabelas/evidencias.tex}
+
 \subsection{Configurações Essenciais dos Ativos (Running-Configs)}
 
 A listagem a seguir reproduz as configurações ativas de camada 2 e camada 3 extraídas integralmente dos roteadores e comutadores do projeto:
