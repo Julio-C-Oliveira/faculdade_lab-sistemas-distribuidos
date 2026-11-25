@@ -1492,10 +1492,12 @@ def _format_evidence_caption(filename: str) -> str:
         (("ftp",), "Teste de transferência/autenticação de arquivos via servidor FTP"),
         (("ntp",), "Verificação da sincronização de tempo via protocolo NTP"),
         (("vlan", "trunk"), "Auditoria de segmentação por VLANs e enlaces trunk 802.1Q"),
+        (("pkt", "tracer"), "Validação de conectividade e troca de pacotes em Modo Simulação no Cisco Packet Tracer"),
+        (("simulacao",), "Execução de testes em Modo Simulação no Cisco Packet Tracer"),
     ]
     for keys, desc in hints:
         if all(k in lower for k in keys):
-            detail = f" ({clean})" if clean else ""
+            detail = f" ({clean})" if clean and clean not in ("pkt tracer", "simulacao") else ""
             return f"{desc}{detail}"
     label_txt = clean.capitalize() if clean else stem.replace("_", " ")
     return f"Evidência experimental: {label_txt}"
@@ -2090,6 +2092,11 @@ def ensure_latex_files_and_readme(parsed_data: dict, cenario_dir: Path, num_int:
     # 1. main.tex
     main_tex = rel_dir / "main.tex"
     conclusion_line = r"\input{sections/conclusion}" if num_int >= 4 else r"% \input{sections/conclusion}"
+    extra_layout = (
+        "\n" + r"\setlength{\emergencystretch}{3em}" + "\n" + r"\lstset{basicstyle=\ttfamily\small, breaklines=true, columns=flexible}"
+        if num_int >= 4
+        else ""
+    )
     if not main_tex.exists() or force_regen:
         main_tex.write_text(
             rf"""\documentclass[a4paper, 12pt]{{article}}
@@ -2114,7 +2121,7 @@ def ensure_latex_files_and_readme(parsed_data: dict, cenario_dir: Path, num_int:
     pdftitle={{Relatório de Atividades - Laboratório de Sistemas Distribuídos}},
 }}
 
-\renewcommand{{\labelitemii}}{{$\circ$}}
+\renewcommand{{\labelitemii}}{{$\circ$}}{extra_layout}
 
 \begin{{document}}
 \begin{{figure}}
@@ -2395,7 +2402,7 @@ Protocolos e mecanismos de rede identificados na auditoria da topologia: \textbf
         obs_items = []
         if has_ospf:
             obs_items.append(
-                r"\item \textbf{Métricas OSPF e Banda de Referência:} Sob a largura de banda de referência padrão do Cisco IOS (100~Mb/s), enlaces FastEthernet e GigabitEthernet recebem o mesmo custo unitário ($1$). Recomenda-se ajustar \texttt{auto-cost reference-bandwidth 1000} caso enlaces heterogêneos precisem ser diferenciados."
+                r"\item \textbf{Métricas OSPF e Banda de Referência:} Sob a largura de banda de referência padrão do Cisco IOS (100~Mb/s), enlaces FastEthernet e GigabitEthernet recebem o mesmo custo unitário ($1$). Recomenda-se ajustar \texttt{auto-cost} \texttt{reference-bandwidth 1000} caso enlaces heterogêneos precisem ser diferenciados."
             )
         if not has_custom_vlans and switches:
             obs_items.append(
@@ -2407,7 +2414,7 @@ Protocolos e mecanismos de rede identificados na auditoria da topologia: \textbf
             )
         if not obs_items:
             obs_items.append(
-                r"\item \textbf{Endurecimento Operacional:} Recomenda-se adotar autenticação forte nas interfaces de gerência, criptografia de senhas (\texttt{service password-encryption}) e monitoramento centralizado via Syslog/NTP."
+                r"\item \textbf{Endurecimento Operacional:} Recomenda-se adotar autenticação forte nas interfaces de gerência, criptografia de senhas (\texttt{service} \texttt{password-encryption}) e monitoramento centralizado via Syslog/NTP."
             )
         obs_block = "\n  ".join(obs_items)
         routing_summary = "roteamento dinâmico OSPF com convergência automática" if has_ospf else "encaminhamento configurado entre os segmentos"

@@ -13,8 +13,15 @@ A infraestrutura auditada do Cenário 04 é composta por 29 dispositivos ativos 
 
 \begin{figure}[H]
     \centering
+    \includegraphics[width=0.92\linewidth]{pics/cenario_real_pkt_tracer.png}
+    \caption{Captura da topologia completa do Cenário 04 no ambiente Cisco Packet Tracer.}
+    \label{fig:topologia_pt}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
     \includegraphics[width=0.90\linewidth]{pics/cenario_real.png}
-    \caption{Topologia física e lógica do Cenário 04 extraída do Cisco Packet Tracer.}
+    \caption{Diagrama lógico e físico auditado do Cenário 04 com sub-redes, enlaces ópticos e endereçamento.}
     \label{fig:topologia_real}
 \end{figure}
 
@@ -52,7 +59,7 @@ A ocupação física das portas dos quatro comutadores está resumida na Tabela~
 \label{tab:pcs}
 \end{table}
 
-\section{ROTEAMENTO OSPF, SERVIÇOS DHCP E APLICAÇÕES}
+\section{ROTEAMENTO, DHCP E SERVIÇOS DE REDE}
 
 \subsection{Protocolo de Roteamento OSPFv2 e Métricas}
 
@@ -68,7 +75,7 @@ No Cisco IOS, o cálculo padrão do custo OSPF adota largura de banda de referê
 
 A listagem de tabelas a seguir apresenta a Base de Informações de Roteamento (RIB) esperada para os três roteadores, evidenciando as rotas diretamente conectadas (\texttt{C}), as rotas aprendidas via OSPF (\texttt{O}) com métrica 2 e os respectivos múltiplos próximos saltos nas rotas ECMP do núcleo.
 
-\begingroup\footnotesize\setlength{\tabcolsep}{4pt}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
 \input{sections/tabelas/rib.tex}
 \endgroup
 
@@ -114,7 +121,7 @@ Para comprovar o comportamento operacional da topologia no Cisco Packet Tracer, 
 \begin{table}[H]
 \centering
 \footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}p{3.0cm}p{4.6cm}p{7.4cm}@{}}
+\begin{tabular}{@{}p{2.7cm}p{4.6cm}p{6.9cm}@{}}
 \toprule
 Categoria & Alvo / Comando & Critério de Validação Esperado \\
 \midrule
