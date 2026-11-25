@@ -1,0 +1,114 @@
+\section{ARQUITETURA DA INFRAESTRUTURA}
+
+\subsection{Topologia Física e Lógica}
+
+A infraestrutura auditada do Cenário 04 é composta por 29 dispositivos ativos (3 roteadores, 4 switches, 2 pontos de acesso sem fio, 4 servidores, 8 estações desktop, 5 laptops, 2 tablets e 1 unidade de distribuição de energia) interconectados através de 24 enlaces físicos, conforme ilustrado na Figura~\ref{fig:topologia_real}:
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Núcleo de Roteamento (Malha Triangular Óptica):} 3 roteadores Cisco 1941 (\texttt{Router1}/\texttt{Router\_01}, \texttt{Router2}/\texttt{Router\_02} e \texttt{Router3}/\texttt{Router\_03}) equipados com módulos SFP de fibra óptica (\texttt{GigabitEthernet0/0/0} e \texttt{GigabitEthernet0/1/0}), interligados em anel/triângulo por cabos \textit{eMultiMode} de 1~Gb/s nas redes \texttt{20.0.0.0/8}, \texttt{30.0.0.0/8} e \texttt{40.0.0.0/8}.
+  \item \textbf{Camada de Comutação:} 4 comutadores gerenciáveis Cisco Catalyst 2960-24TT (\texttt{Switch\_01} a \texttt{Switch\_04}), cada qual com interface virtual de gerência (\texttt{Vlan1} SVI) e \textit{default gateway} configurado para administração remota na respectiva sub-rede.
+  \item \textbf{Servidores de Aplicação e Estações Cabeadas:} 4 servidores (\texttt{DNS-WEB Server\_1}, \texttt{FTP-WEB Server\_2}, \texttt{NTP-WEB Server\_3} e \texttt{WEB Server\_4}) e 8 computadores desktop (\texttt{PC0} a \texttt{PC7}) com endereçamento IPv4 estático dentro da faixa reservada de cada segmento.
+  \item \textbf{Infraestrutura Sem Fio (WLAN):} 2 pontos de acesso (\texttt{Access Point0} com SSID \texttt{redeWlan\_01} no segmento \texttt{192.168.0.0/24} e \texttt{Access Point1} com SSID \texttt{redeWlan\_02} no segmento \texttt{172.16.0.0/16}), atendendo aos clientes móveis \texttt{Laptop3}, \texttt{Tablet PC0}, \texttt{Laptop4} e \texttt{Tablet PC1} configurados com endereçamento dinâmico via DHCP.
+  \item \textbf{Gerência Out-of-Band (Console):} 3 terminais portáteis conectados via cabos \textit{rollover} (\texttt{eRollOver}) diretamente às portas de console: \texttt{Laptop0} no \texttt{Switch\_01}, \texttt{Laptop1} no \texttt{Switch\_02} e \texttt{Laptop2} no \texttt{Router1}.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\linewidth]{pics/cenario_real.png}
+    \caption{Topologia física e lógica do Cenário 04 extraída do Cisco Packet Tracer.}
+    \label{fig:topologia_real}
+\end{figure}
+
+\subsection{Interfaces de Roteamento, Gerência SVI e Endereçamento}
+
+A topologia particiona o espaço de endereçamento em 7 sub-redes IPv4 distintas (3 redes ponto-a-ponto de núcleo \texttt{/8} e 4 sub-redes locais \texttt{/24} e \texttt{/16}). A Tabela~\ref{tab:ifaces} consolida as 14 interfaces de camada 3 ativas nos roteadores e nas SVIs (\texttt{Vlan1}) dos comutadores.
+
+\begin{table}[H]
+\centering
+\small
+\input{sections/tabelas/ifaces.tex}
+\caption{Interfaces de camada 3 dos roteadores e SVIs de gerência dos switches.}
+\label{tab:ifaces}
+\end{table}
+
+Observa-se que todas as interfaces GigabitEthernet de acesso ligadas aos switches Catalyst 2960 (\texttt{FastEthernet0/1}) negociam velocidade efetiva de \texttt{100 Mb/s}, enquanto os enlaces ópticos entre os roteadores (\texttt{GigabitEthernet0/0/0} e \texttt{GigabitEthernet0/1/0}) operam em \texttt{1 Gb/s}.
+
+\subsection{Portas de Switch e Dispositivos Finais}
+
+A ocupação física das portas dos quatro comutadores está resumida na Tabela~\ref{tab:switchports}, mantendo todas as portas ativas em modo \textit{access} na VLAN 1 padrão. Os pontos de terminação dos 19 dispositivos finais encontram-se discriminados na Tabela~\ref{tab:pcs}.
+
+\begin{table}[H]
+\centering
+\small
+\input{sections/tabelas/switchports.tex}
+\caption{Mapeamento de portas ocupadas e livres nos comutadores.}
+\label{tab:switchports}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\input{sections/tabelas/pcs.tex}
+\caption{Dispositivos finais, servidores e terminais de console conectados à infraestrutura.}
+\label{tab:pcs}
+\end{table}
+
+\section{ROTEAMENTO OSPF, SERVIÇOS DHCP E APLICAÇÕES}
+
+\subsection{Protocolo de Roteamento OSPFv2 e Métricas}
+
+Todos os roteadores executam o processo \textbf{OSPFv2} (\texttt{router ospf 1}) em área única (\texttt{area 0}), com identificadores explícitos (\texttt{router-id 1.1.1.1} no \texttt{Router\_01}, \texttt{2.2.2.2} no \texttt{Router\_02} e \texttt{3.3.3.3} no \texttt{Router\_03}). As interfaces voltadas às redes locais (\texttt{Gi0/0} em todos os roteadores e \texttt{Gi0/1} no \texttt{Router\_03}) são declaradas como \texttt{passive-interface}, impedindo o envio desnecessário de pacotes \textit{Hello} para as LANs e mantendo as adjacências OSPF restritas aos enlaces ópticos do núcleo.
+
+No Cisco IOS, o cálculo padrão do custo OSPF adota largura de banda de referência igual a 100~Mb/s ($\mathrm{Custo} = \max(1,\; 10^8 / \mathrm{BW}_{\mathrm{bps}})$). Dessa forma, tanto os enlaces ópticos de \texttt{1 Gb/s} do núcleo quanto os enlaces de acesso de \texttt{100 Mb/s} apresentam custo unitário igual a \textbf{1}:
+\begin{itemize}[leftmargin=2em]
+  \item Para qualquer rede local remota alcançada em um salto pelo núcleo, o custo acumulado é $\mathrm{Custo} = 1 + 1 = 2$.
+  \item Para o enlace de núcleo oposto no triângulo (como \texttt{20.0.0.0/8} visto a partir do \texttt{Router\_01}, \texttt{30.0.0.0/8} a partir do \texttt{Router\_02} e \texttt{40.0.0.0/8} a partir do \texttt{Router\_03}), ambos os caminhos adjacentes possuem custo igual a \textbf{2}, habilitando automaticamente o balanceamento de carga \textbf{ECMP} (\textit{Equal-Cost Multi-Path}) na tabela de roteamento.
+\end{itemize}
+
+\subsection{Base de Informações de Roteamento (RIB)}
+
+A listagem de tabelas a seguir apresenta a Base de Informações de Roteamento (RIB) esperada para os três roteadores, evidenciando as rotas diretamente conectadas (\texttt{C}), as rotas aprendidas via OSPF (\texttt{O}) com métrica 2 e os respectivos múltiplos próximos saltos nas rotas ECMP do núcleo.
+
+\begingroup\footnotesize\setlength{\tabcolsep}{4pt}
+\input{sections/tabelas/rib.tex}
+\endgroup
+
+\subsection{Serviço de Endereçamento Dinâmico (DHCP) e Reservas}
+
+Cada roteador atua como servidor DHCP local para os seus respectivos segmentos de rede, dispensando agentes \textit{DHCP Relay} e anunciando como servidor DNS o endereço central \texttt{192.168.0.1} (\texttt{DNS-WEB Server\_1}):
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{\texttt{Router\_01} --- Pool \texttt{REDE\_AMARELA} (\texttt{192.168.0.0/24}):} Gateway \texttt{192.168.0.254}; faixas excluídas \texttt{192.168.0.1--10}, \texttt{192.168.0.200} (SVI \texttt{SW01}) e \texttt{192.168.0.254}. Atende dinamicamente aos dispositivos sem fio \texttt{Laptop3} e \texttt{Tablet PC0} associados ao \texttt{Access Point0} (\texttt{redeWlan\_01}).
+  \item \textbf{\texttt{Router\_02} --- Pool \texttt{REDE\_LILAS} (\texttt{172.16.0.0/16}):} Gateway \texttt{172.16.255.254}; faixas excluídas \texttt{172.16.0.1--10}, \texttt{172.16.255.200} (SVI \texttt{SW02}) e \texttt{172.16.255.254}. Atende dinamicamente a \texttt{Laptop4} e \texttt{Tablet PC1} associados ao \texttt{Access Point1} (\texttt{redeWlan\_02}).
+  \item \textbf{\texttt{Router\_03} --- Pool \texttt{REDE\_VERDE} (\texttt{192.168.10.0/24}):} Gateway \texttt{192.168.10.254}; faixas excluídas \texttt{192.168.10.1--10}, \texttt{192.168.10.200} (SVI \texttt{SW04}) e \texttt{192.168.10.254}.
+  \item \textbf{\texttt{Router\_03} --- Pool \texttt{REDE\_VERMELHA} (\texttt{172.26.0.0/16}):} Gateway \texttt{172.26.255.254}; faixas excluídas \texttt{172.26.0.1--10}, \texttt{172.26.255.200} (SVI \texttt{SW03}) e \texttt{172.26.255.254}.
+\end{itemize}
+
+Todos os servidores (\texttt{192.168.0.1}, \texttt{172.16.0.3}, \texttt{172.26.0.3} e \texttt{192.168.10.3}) e estações desktop (\texttt{PC0} a \texttt{PC7}, nos finais \texttt{.1} a \texttt{.3}) utilizam endereços IPv4 estáticos contidos nos blocos reservados de exclusão, garantindo ausência total de conflitos com concessões dinâmicas.
+
+\subsection{Serviços de Aplicação: DNS, HTTP, FTP e NTP}
+
+A camada de aplicação é distribuída entre quatro servidores especializados espalhados pelas quatro LANs, todos com serviço HTTP ativo e indexados pelo servidor DNS autoritativo em \texttt{192.168.0.1}:
+
+\begin{table}[H]
+\centering
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Servidor & Endereço IPv4 & FQDN (TTL 86400s) & Serviços Habilitados \\
+\midrule
+\texttt{DNS-WEB Server\_1} & \texttt{192.168.0.1/24} & \texttt{server1.lab.local} & DNS + HTTP (CR7) \\
+\texttt{FTP-WEB Server\_2} & \texttt{172.16.0.3/16} & \texttt{server2.lab.local} & FTP + HTTP (Sabrina) \\
+\texttt{NTP-WEB Server\_3} & \texttt{172.26.0.3/16} & \texttt{server3.lab.local} & NTP + HTTP (2Pac) \\
+\texttt{WEB Server\_4} & \texttt{192.168.10.3/24} & \texttt{server4.lab.local} & HTTP (Ulisses) \\
+\bottomrule
+\end{tabular}
+\caption{Distribuição dos servidores, registros DNS na zona \texttt{lab.local} e serviços ativos.}
+\label{tab:servicos_app}
+\end{table}
+
+Além da resolução de nomes via \texttt{DNS-WEB Server\_1} e da hospedagem de páginas HTML temáticas com galerias de imagens em todos os quatro nós, o servidor \texttt{FTP-WEB Server\_2} disponibiliza transferência de arquivos autenticada (contas \texttt{cisco} e \texttt{equipe08} com permissões completas \texttt{RWDNL}) e o servidor \texttt{NTP-WEB Server\_3} provê sincronização horária de rede via protocolo NTP.
+
+\subsection{Configurações Essenciais dos Ativos (Running-Configs)}
+
+A listagem a seguir reproduz as configurações ativas de camada 2 e camada 3 extraídas integralmente dos roteadores e comutadores do projeto:
+
+\input{sections/tabelas/configs.tex}

@@ -480,9 +480,16 @@ def parse_packet_tracer_xml(xml_path: Path) -> dict:
         gw_dev = eng.findtext("GATEWAY") or eng.findtext("DEFAULT_GATEWAY") or "—"
         dns_dev = eng.findtext("DNS_SERVER_IP") or "—"
 
-        # Extrair lista ordenada de <PORT> físicos reais (excluindo Console/Aux/Bluetooth/vazio)
+        # Extrair lista ordenada de <PORT> físicos reais (portas diretas do módulo antes de slots filhos)
+        def _collect_ports_direct_first(node):
+            found = [ch for ch in node if ch.tag == "PORT"]
+            for ch in node:
+                if ch.tag != "PORT":
+                    found.extend(_collect_ports_direct_first(ch))
+            return found
+
         xml_hw_ports = []
-        for p in eng.findall(".//PORT"):
+        for p in _collect_ports_direct_first(eng):
             ptype = p.findtext("TYPE") or ""
             if not ptype or ptype in ("eConsole", "eAux", "eBluetooth", "eUsb"):
                 continue
@@ -2452,24 +2459,42 @@ def main():
                 elif archive_path.suffix.lower() == ".zip":
                     with zipfile.ZipFile(archive_path, "r") as zf:
                         zf.extractall(tmp_path)
-                for f in tmp_path.rglob("*"):
+                pkt_candidates = []
+                for f in sorted(tmp_path.rglob("*")):
                     if not f.is_file():
                         continue
                     ext = f.suffix.lower()
+                    rel_parts = {part.lower() for part in f.relative_to(tmp_path).parts[:-1]}
                     if ext == ".pkt":
-                        shutil.copy2(f, pkt_target)
+                        pkt_candidates.append(f)
                     elif ext == ".xml" and not pkt_target.exists():
                         shutil.copy2(f, xml_target)
                     elif ext in (".png", ".jpg", ".jpeg") and f.name != "Logo_UFPA.png":
-                        shutil.copy2(f, pics_dir / f.name)
-                        if not (pics_dir / "cenario_real.png").exists():
-                            shutil.copy2(f, pics_dir / "cenario_real.png")
+                        is_web_asset_dir = bool(rel_parts & {"fotos", "web", "http", "www", "assets"})
+                        is_diagram_name = any(k in f.stem.lower() for k in ("cenario", "topologia", "diagram", "ideal", "real", "portal", "rede"))
+                        if not is_web_asset_dir and (ext == ".png" or is_diagram_name):
+                            shutil.copy2(f, pics_dir / f.name)
+                            if ext == ".png" and not (pics_dir / "cenario_real.png").exists():
+                                shutil.copy2(f, pics_dir / "cenario_real.png")
                     elif ext in (".md", ".html"):
                         shutil.copy2(f, analise_dir / f.name)
                     elif f.name in known_table_files:
                         dst_t = tab_dir / f.name
                         shutil.copy2(f, dst_t)
                         normalize_extracted_table_tex(dst_t)
+                if pkt_candidates:
+                    def _pkt_score(p: Path):
+                        n = p.stem.lower()
+                        score = 0
+                        if "equipe" in n:
+                            score += 10
+                        if "cenario" in n:
+                            score += 5
+                        if any(bad in n for bad in ("paia", "teste", "test", "backup", "old", "tmp")):
+                            score -= 20
+                        return (score, p.stat().st_size)
+                    best_pkt = max(pkt_candidates, key=_pkt_score)
+                    shutil.copy2(best_pkt, pkt_target)
 
     if not pkt_target.exists():
         existing_pkts = [p for p in pt_dir.glob("*.pkt") if p.name != "original.pkt"]

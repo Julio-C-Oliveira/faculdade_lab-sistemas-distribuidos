@@ -1,0 +1,104 @@
+\subsection*{Router1}
+\begin{lstlisting}
+hostname Router_01
+ip dhcp excluded-address 192.168.0.1 192.168.0.10
+ip dhcp excluded-address 192.168.0.200
+ip dhcp excluded-address 192.168.0.254
+ip dhcp pool REDE_AMARELA
+ network 192.168.0.0 255.255.255.0
+ default-router 192.168.0.254
+ dns-server 192.168.0.1
+interface GigabitEthernet0/0
+ ip address 192.168.0.254 255.255.255.0
+interface GigabitEthernet0/0/0
+ ip address 40.0.0.1 255.0.0.0
+interface GigabitEthernet0/1/0
+ ip address 30.0.0.2 255.0.0.0
+router ospf 1
+ router-id 1.1.1.1
+ passive-interface GigabitEthernet0/0
+ network 192.168.0.0 0.0.0.255 area 0
+ network 40.0.0.0 0.255.255.255 area 0
+ network 30.0.0.0 0.255.255.255 area 0
+\end{lstlisting}
+\subsection*{Router2}
+\begin{lstlisting}
+hostname Router_02
+ip dhcp excluded-address 172.16.0.1 172.16.0.10
+ip dhcp excluded-address 172.16.255.200
+ip dhcp excluded-address 172.16.255.254
+ip dhcp pool REDE_LILAS
+ network 172.16.0.0 255.255.0.0
+ default-router 172.16.255.254
+ dns-server 192.168.0.1
+interface GigabitEthernet0/0
+ ip address 172.16.255.254 255.255.0.0
+interface GigabitEthernet0/0/0
+ ip address 40.0.0.2 255.0.0.0
+interface GigabitEthernet0/1/0
+ ip address 20.0.0.1 255.0.0.0
+router ospf 1
+ router-id 2.2.2.2
+ passive-interface GigabitEthernet0/0
+ network 172.16.0.0 0.0.255.255 area 0
+ network 40.0.0.0 0.255.255.255 area 0
+ network 20.0.0.0 0.255.255.255 area 0
+\end{lstlisting}
+\subsection*{Router3}
+\begin{lstlisting}
+hostname Router_03
+ip dhcp excluded-address 192.168.10.1 192.168.10.10
+ip dhcp excluded-address 192.168.10.200
+ip dhcp excluded-address 192.168.10.254
+ip dhcp excluded-address 172.26.0.1 172.26.0.10
+ip dhcp excluded-address 172.26.255.200
+ip dhcp excluded-address 172.26.255.254
+ip dhcp pool REDE_VERDE
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.254
+ dns-server 192.168.0.1
+ip dhcp pool REDE_VERMELHA
+ network 172.26.0.0 255.255.0.0
+ default-router 172.26.255.254
+ dns-server 192.168.0.1
+interface GigabitEthernet0/0
+ ip address 192.168.10.254 255.255.255.0
+interface GigabitEthernet0/1
+ ip address 172.26.255.254 255.255.0.0
+interface GigabitEthernet0/0/0
+ ip address 20.0.0.2 255.0.0.0
+interface GigabitEthernet0/1/0
+ ip address 30.0.0.1 255.0.0.0
+router ospf 1
+ router-id 3.3.3.3
+ passive-interface GigabitEthernet0/0
+ passive-interface GigabitEthernet0/1
+ network 192.168.10.0 0.0.0.255 area 0
+ network 172.26.0.0 0.0.255.255 area 0
+ network 20.0.0.0 0.255.255.255 area 0
+ network 30.0.0.0 0.255.255.255 area 0
+\end{lstlisting}
+\subsection*{Switch\_01}
+\begin{lstlisting}
+hostname SW01
+interface Vlan1
+ ip address 192.168.0.200 255.255.255.0
+\end{lstlisting}
+\subsection*{Switch\_02}
+\begin{lstlisting}
+hostname SW02
+interface Vlan1
+ ip address 172.16.255.200 255.255.0.0
+\end{lstlisting}
+\subsection*{Switch\_03}
+\begin{lstlisting}
+hostname SW03
+interface Vlan1
+ ip address 172.26.255.200 255.255.0.0
+\end{lstlisting}
+\subsection*{Switch\_04}
+\begin{lstlisting}
+hostname SW04
+interface Vlan1
+ ip address 192.168.10.200 255.255.255.0
+\end{lstlisting}

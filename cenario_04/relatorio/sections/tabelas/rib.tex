@@ -1,0 +1,32 @@
+\subsection*{Router\_01 (Router1)}
+\begin{tabular}{@{}llllp{3.6cm}@{}}\toprule Destino & Cód. & Interface de saída & Métrica & Próximo salto\\\midrule
+20.0.0.0/8 & O & GigabitEthernet0/0/0, GigabitEthernet0/1/0 & 2 & 40.0.0.2, 30.0.0.1\\
+30.0.0.0/8 & C & GigabitEthernet0/1/0 & -- & --\\
+40.0.0.0/8 & C & GigabitEthernet0/0/0 & -- & --\\
+172.16.0.0/16 & O & GigabitEthernet0/0/0 & 2 & 40.0.0.2\\
+172.26.0.0/16 & O & GigabitEthernet0/1/0 & 2 & 30.0.0.1\\
+192.168.0.0/24 & C & GigabitEthernet0/0 & -- & --\\
+192.168.10.0/24 & O & GigabitEthernet0/1/0 & 2 & 30.0.0.1\\
+\bottomrule\end{tabular}
+
+\subsection*{Router\_02 (Router2)}
+\begin{tabular}{@{}llllp{3.6cm}@{}}\toprule Destino & Cód. & Interface de saída & Métrica & Próximo salto\\\midrule
+20.0.0.0/8 & C & GigabitEthernet0/1/0 & -- & --\\
+30.0.0.0/8 & O & GigabitEthernet0/0/0, GigabitEthernet0/1/0 & 2 & 40.0.0.1, 20.0.0.2\\
+40.0.0.0/8 & C & GigabitEthernet0/0/0 & -- & --\\
+172.16.0.0/16 & C & GigabitEthernet0/0 & -- & --\\
+172.26.0.0/16 & O & GigabitEthernet0/1/0 & 2 & 20.0.0.2\\
+192.168.0.0/24 & O & GigabitEthernet0/0/0 & 2 & 40.0.0.1\\
+192.168.10.0/24 & O & GigabitEthernet0/1/0 & 2 & 20.0.0.2\\
+\bottomrule\end{tabular}
+
+\subsection*{Router\_03 (Router3)}
+\begin{tabular}{@{}llllp{3.6cm}@{}}\toprule Destino & Cód. & Interface de saída & Métrica & Próximo salto\\\midrule
+20.0.0.0/8 & C & GigabitEthernet0/0/0 & -- & --\\
+30.0.0.0/8 & C & GigabitEthernet0/1/0 & -- & --\\
+40.0.0.0/8 & O & GigabitEthernet0/1/0, GigabitEthernet0/0/0 & 2 & 30.0.0.2, 20.0.0.1\\
+172.16.0.0/16 & O & GigabitEthernet0/0/0 & 2 & 20.0.0.1\\
+172.26.0.0/16 & C & GigabitEthernet0/1 & -- & --\\
+192.168.0.0/24 & O & GigabitEthernet0/1/0 & 2 & 30.0.0.2\\
+192.168.10.0/24 & C & GigabitEthernet0/0 & -- & --\\
+\bottomrule\end{tabular}
