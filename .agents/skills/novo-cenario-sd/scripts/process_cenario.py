@@ -1475,10 +1475,10 @@ def write_latex_tables(parsed_data: dict, tabelas_dir: Path):
 
 
 def _format_evidence_caption(filename: str) -> str:
-    """Gera uma legenda descritiva em português a partir do nome do print de teste/portal."""
+    """Gera uma legenda descritiva em português a partir do nome do print de teste/portal/site."""
     stem = Path(filename).stem
     lower = stem.lower()
-    clean = re.sub(r"^(?:teste|portal)[\-_]*\d*[\-_]*", "", lower).replace("-", " ").replace("_", " ").strip()
+    clean = re.sub(r"^(?:teste|portal|site)[\-_]*\d*[\-_]*", "", lower).replace("-", " ").replace("_", " ").strip()
     hints = [
         (("ospf", "neighbor"), "Verificação de adjacências OSPF e estado dos vizinhos no Cisco Packet Tracer"),
         (("ospf",), "Validação do roteamento OSPF e convergência da tabela de rotas"),
@@ -1488,7 +1488,7 @@ def _format_evidence_caption(filename: str) -> str:
         (("dhcp",), "Verificação de concessão dinâmica de endereços IPv4 via DHCP"),
         (("wifi", "wlan", "wireless"), "Validação da associação sem fio (WLAN) e parâmetros TCP/IP obtidos"),
         (("dns",), "Teste de resolução de nomes autoritativa via servidor DNS"),
-        (("portal", "http", "web"), "Acesso ao portal Web (HTTP) hospedado em servidor da infraestrutura"),
+        (("portal", "http", "web", "site"), "Acesso ao portal Web (HTTP) hospedado em servidor da infraestrutura"),
         (("ftp",), "Teste de transferência/autenticação de arquivos via servidor FTP"),
         (("ntp",), "Verificação da sincronização de tempo via protocolo NTP"),
         (("vlan", "trunk"), "Auditoria de segmentação por VLANs e enlaces trunk 802.1Q"),
@@ -1504,15 +1504,23 @@ def _format_evidence_caption(filename: str) -> str:
 
 
 def write_evidences_tex(pics_dir: Path, tabelas_dir: Path):
-    """Varre relatorio/pics/ por prints teste_* e portal_* e gera tabelas/evidencias.tex."""
+    """Varre relatorio/pics/ por prints teste_*, portal_* e site[-_]* não citados no body.tex e gera tabelas/evidencias.tex."""
     tabelas_dir.mkdir(parents=True, exist_ok=True)
+    sec_dir = tabelas_dir.parent
+    body_text = ""
+    for sec_name in ("body.tex", "introduction.tex"):
+        sp = sec_dir / sec_name
+        if sp.exists():
+            body_text += sp.read_text(encoding="utf-8", errors="ignore") + "\n"
+
     ev_files = sorted(
         [
             p
             for p in pics_dir.iterdir()
             if p.is_file()
             and p.suffix.lower() in (".png", ".jpg", ".jpeg")
-            and p.name.lower().startswith(("teste_", "portal_"))
+            and p.name.lower().startswith(("teste_", "portal_", "site-", "site_"))
+            and p.name not in body_text
         ],
         key=lambda p: natural_key(p.name),
     ) if pics_dir.exists() else []
@@ -2777,7 +2785,8 @@ def main():
                     p
                     for p in archives_dir.iterdir()
                     if p.is_file() and (f"cenario_{num_str}" in p.name.lower() or f"cenario{num_int}" in p.name.lower())
-                ]
+                ],
+                key=lambda p: (1 if p.suffix.lower() == ".pkt" else 0, p.stat().st_mtime, p.name),
             )
 
     known_table_files = {"ifaces.tex", "switchports.tex", "pcs.tex", "rib.tex", "configs.tex", "tabelas_geradas.tex", "vlans.tex"}
@@ -2808,8 +2817,8 @@ def main():
                         shutil.copy2(f, xml_target)
                     elif ext in (".png", ".jpg", ".jpeg") and f.name != "Logo_UFPA.png":
                         is_web_asset_dir = bool(rel_parts & {"fotos", "web", "http", "www", "assets"})
-                        is_evidence = f.name.lower().startswith(("teste_", "portal_"))
-                        is_diagram_name = any(k in f.stem.lower() for k in ("cenario", "topologia", "diagram", "ideal", "real", "portal", "rede", "teste"))
+                        is_evidence = f.name.lower().startswith(("teste_", "portal_", "site-", "site_"))
+                        is_diagram_name = any(k in f.stem.lower() for k in ("cenario", "topologia", "diagram", "ideal", "real", "portal", "rede", "teste", "site"))
                         if not is_web_asset_dir and (ext == ".png" or is_diagram_name):
                             shutil.copy2(f, pics_dir / f.name)
                             if ext == ".png" and not is_evidence and not (pics_dir / "cenario_real.png").exists():

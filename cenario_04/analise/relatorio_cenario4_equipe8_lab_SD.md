@@ -1,6 +1,6 @@
 # Relatório de rede — cenario_04_equipe_08_Lab_SD
 
-Origem: `cenario_04_equipe_08_Lab_SD.xml` · Packet Tracer 9.0.1.0858 · gerado em 25/11/2026 10:30
+Origem: `cenario_04_equipe_08_Lab_SD.xml` · Packet Tracer 9.0.1.0858 · gerado em 25/11/2026 20:30
 
 ### Resumo
 
@@ -186,9 +186,9 @@ _IP vazio com endereçamento DHCP: a concessão não é salva no .pkt._
 |---|---|---|---|---|---|---|---|
 | DNS-WEB Server_1 | Servidor | FastEthernet0 | 192.168.0.1/24 | 192.168.0.254 | 192.168.0.1 | 192.168.0.0/24 | Switch_01 FastEthernet0/2 |
 | FTP-WEB Server_2 | Servidor | FastEthernet0 | 172.16.0.3/16 | 172.16.255.254 | 192.168.0.1 | 172.16.0.0/16 | Switch_02 FastEthernet0/3 |
-| Laptop0 | Laptop | FastEthernet0 | DHCP | — | — | — | Switch_01 Console |
-| Laptop1 | Laptop | FastEthernet0 | DHCP | — | — | — | Switch_02 Console |
-| Laptop2 | Laptop | FastEthernet0 | DHCP | — | — | — | Router1 Console |
+| Laptop0 | Laptop | RS 232 | DHCP | — | — | — | Switch_01 Console |
+| Laptop1 | Laptop | RS 232 | DHCP | — | — | — | Switch_02 Console |
+| Laptop2 | Laptop | RS 232 | DHCP | — | — | — | Router1 Console |
 | Laptop3 | Laptop | Wireless0 | DHCP | 192.168.0.254 | 192.168.0.1 | 192.168.0.0/24 (inferida) | — |
 | Laptop4 | Laptop | Wireless0 | DHCP | 172.16.255.254 | 192.168.0.1 | 172.16.0.0/16 (inferida) | — |
 | NTP-WEB Server_3 | Servidor | FastEthernet0 | 172.26.0.3/16 | 172.26.255.254 | 192.168.0.1 | 172.26.0.0/16 | Switch_03 FastEthernet0/3 |
@@ -216,14 +216,14 @@ _IP vazio com endereçamento DHCP: a concessão não é salva no .pkt._
 | 6 | PC1 | FastEthernet0 | Switch_01 | FastEthernet0/3 | Direto |
 | 7 | PC0 | FastEthernet0 | Switch_01 | FastEthernet0/4 | Direto |
 | 8 | Access Point0 | Port 0 | Switch_01 | FastEthernet0/5 | Direto |
-| 9 | Laptop0 | FastEthernet0 | Switch_01 | Console | eRollOver |
-| 10 | Laptop2 | FastEthernet0 | Router1 | Console | eRollOver |
+| 9 | Laptop0 | RS 232 | Switch_01 | Console | eRollOver |
+| 10 | Laptop2 | RS 232 | Router1 | Console | eRollOver |
 | 11 | Router2 | GigabitEthernet0/0 | Switch_02 | FastEthernet0/1 | Direto |
 | 12 | PC2 | FastEthernet0 | Switch_02 | FastEthernet0/2 | Direto |
 | 13 | FTP-WEB Server_2 | FastEthernet0 | Switch_02 | FastEthernet0/3 | Direto |
 | 14 | PC3 | FastEthernet0 | Switch_02 | FastEthernet0/4 | Direto |
 | 15 | Access Point1 | Port 0 | Switch_02 | FastEthernet0/5 | Direto |
-| 16 | Laptop1 | FastEthernet0 | Switch_02 | Console | eRollOver |
+| 16 | Laptop1 | RS 232 | Switch_02 | Console | eRollOver |
 | 17 | Router3 | GigabitEthernet0/0 | Switch_04 | FastEthernet0/1 | Direto |
 | 18 | PC4 | FastEthernet0 | Switch_04 | FastEthernet0/2 | Direto |
 | 19 | WEB Server_4 | FastEthernet0 | Switch_04 | FastEthernet0/3 | Direto |

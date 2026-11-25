@@ -193,9 +193,9 @@ Switch\_04 & Gi0/2 & 1 Gb/s & half & access & 1 & sem cabo & -- \\
 \toprule \textbf{Dispositivo} & \textbf{Tipo} & \textbf{Interface} & \textbf{Endereçamento} & \textbf{Gateway} & \textbf{DNS} & \textbf{Rede} & \textbf{Conectado a} \\\midrule\endhead
 DNS-WEB Server\_1 & Servidor & Fa0 & 192.168.0.1/24 & 192.168.0.254 & 192.168.0.1 & 192.168.0.0/24 & Switch\_01 Fa0/2 \\
 FTP-WEB Server\_2 & Servidor & Fa0 & 172.16.0.3/16 & 172.16.255.254 & 192.168.0.1 & 172.16.0.0/16 & Switch\_02 Fa0/3 \\
-Laptop0 & Laptop & Fa0 & DHCP & -- & -- & -- & Switch\_01 Console \\
-Laptop1 & Laptop & Fa0 & DHCP & -- & -- & -- & Switch\_02 Console \\
-Laptop2 & Laptop & Fa0 & DHCP & -- & -- & -- & Router1 Console \\
+Laptop0 & Laptop & RS 232 & DHCP & -- & -- & -- & Switch\_01 Console \\
+Laptop1 & Laptop & RS 232 & DHCP & -- & -- & -- & Switch\_02 Console \\
+Laptop2 & Laptop & RS 232 & DHCP & -- & -- & -- & Router1 Console \\
 Laptop3 & Laptop & Wireless0 & DHCP & 192.168.0.254 & 192.168.0.1 & 192.168.0.0/24 (inferida) & -- \\
 Laptop4 & Laptop & Wireless0 & DHCP & 172.16.255.254 & 192.168.0.1 & 172.16.0.0/16 (inferida) & -- \\
 NTP-WEB Server\_3 & Servidor & Fa0 & 172.26.0.3/16 & 172.26.255.254 & 192.168.0.1 & 172.26.0.0/16 & Switch\_03 Fa0/3 \\
@@ -226,14 +226,14 @@ WEB Server\_4 & Servidor & Fa0 & 192.168.10.3/24 & 192.168.10.254 & 192.168.0.1 
 6 & PC1 & Fa0 & Switch\_01 & Fa0/3 & Direto \\
 7 & PC0 & Fa0 & Switch\_01 & Fa0/4 & Direto \\
 8 & Access Point0 & Port 0 & Switch\_01 & Fa0/5 & Direto \\
-9 & Laptop0 & Fa0 & Switch\_01 & Console & eRollOver \\
-10 & Laptop2 & Fa0 & Router1 & Console & eRollOver \\
+9 & Laptop0 & RS 232 & Switch\_01 & Console & eRollOver \\
+10 & Laptop2 & RS 232 & Router1 & Console & eRollOver \\
 11 & Router2 & Gi0/0 & Switch\_02 & Fa0/1 & Direto \\
 12 & PC2 & Fa0 & Switch\_02 & Fa0/2 & Direto \\
 13 & FTP-WEB Server\_2 & Fa0 & Switch\_02 & Fa0/3 & Direto \\
 14 & PC3 & Fa0 & Switch\_02 & Fa0/4 & Direto \\
 15 & Access Point1 & Port 0 & Switch\_02 & Fa0/5 & Direto \\
-16 & Laptop1 & Fa0 & Switch\_02 & Console & eRollOver \\
+16 & Laptop1 & RS 232 & Switch\_02 & Console & eRollOver \\
 17 & Router3 & Gi0/0 & Switch\_04 & Fa0/1 & Direto \\
 18 & PC4 & Fa0 & Switch\_04 & Fa0/2 & Direto \\
 19 & WEB Server\_4 & Fa0 & Switch\_04 & Fa0/3 & Direto \\

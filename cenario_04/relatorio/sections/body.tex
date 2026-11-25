@@ -100,19 +100,70 @@ A camada de aplicação é distribuída entre quatro servidores especializados e
 \footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llll@{}}
 \toprule
-Servidor & Endereço IPv4 & FQDN (TTL 86400s) & Serviços Habilitados \\
+Servidor & Endereço IPv4 & Domínio DNS (TTL 86400s) & Serviços Habilitados \\
 \midrule
-\texttt{DNS-WEB Server\_1} & \texttt{192.168.0.1/24} & \texttt{server1.lab.local} & DNS + HTTP (CR7) \\
-\texttt{FTP-WEB Server\_2} & \texttt{172.16.0.3/16} & \texttt{server2.lab.local} & FTP + HTTP (Sabrina) \\
-\texttt{NTP-WEB Server\_3} & \texttt{172.26.0.3/16} & \texttt{server3.lab.local} & NTP + HTTP (2Pac) \\
-\texttt{WEB Server\_4} & \texttt{192.168.10.3/24} & \texttt{server4.lab.local} & HTTP (Ulisses) \\
+\texttt{DNS-WEB Server\_1} & \texttt{192.168.0.1/24} & \texttt{cr7.com} & DNS + HTTP (CR7) \\
+\texttt{FTP-WEB Server\_2} & \texttt{172.16.0.3/16} & \texttt{brina.com} & FTP + HTTP (Sabrina) \\
+\texttt{NTP-WEB Server\_3} & \texttt{172.26.0.3/16} & \texttt{2pac.com} & NTP + HTTP (2Pac) \\
+\texttt{WEB Server\_4} & \texttt{192.168.10.3/24} & \texttt{itaca.com} & HTTP (Ulisses) \\
 \bottomrule
 \end{tabular}
-\caption{Distribuição dos servidores, registros DNS na zona \texttt{lab.local} e serviços ativos.}
+\caption{Distribuição dos servidores, registros DNS (\texttt{A-REC}) e serviços ativos.}
 \label{tab:servicos_app}
 \end{table}
 
-Além da resolução de nomes via \texttt{DNS-WEB Server\_1} e da hospedagem de páginas HTML temáticas com galerias de imagens em todos os quatro nós, o servidor \texttt{FTP-WEB Server\_2} disponibiliza transferência de arquivos autenticada (contas \texttt{cisco} e \texttt{equipe08} com permissões completas \texttt{RWDNL}) e o servidor \texttt{NTP-WEB Server\_3} provê sincronização horária de rede via protocolo NTP.
+Além da resolução autoritativa dos domínios \texttt{cr7.com}, \texttt{brina.com}, \texttt{2pac.com} e \texttt{itaca.com} via \texttt{DNS-WEB Server\_1} e da hospedagem de páginas HTML temáticas em todos os quatro nós (Figura~\ref{fig:sites_http}), o servidor \texttt{FTP-WEB Server\_2} disponibiliza transferência de arquivos autenticada (contas \texttt{cisco} e \texttt{equipe08} com permissões completas \texttt{RWDNL}) e o servidor \texttt{NTP-WEB Server\_3} provê sincronização horária de rede via protocolo NTP.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{pics/site-cr7.png}
+        \vspace{2pt}
+        {\scriptsize (a) Portal CR7 (\texttt{http://cr7.com}) --- \texttt{Server\_1}.}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{pics/site-sabrina.png}
+        \vspace{2pt}
+        {\scriptsize (b) Portal Sabrina (\texttt{brina.com} / \texttt{172.16.0.3}) --- \texttt{Server\_2}.}
+    \end{minipage}
+
+    \vspace{8pt}
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{pics/site-2pac.png}
+        \vspace{2pt}
+        {\scriptsize (c) Portal 2Pac (\texttt{2pac.com} / \texttt{172.26.0.3}) --- \texttt{Server\_3}.}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{pics/site-ulisses.png}
+        \vspace{2pt}
+        {\scriptsize (d) Portal Ulisses (\texttt{itaca.com} / \texttt{192.168.10.3}) --- \texttt{Server\_4}.}
+    \end{minipage}
+    \caption{Páginas Web (HTTP) hospedadas nos quatro servidores departamentais e acessadas via navegador do Cisco Packet Tracer.}
+    \label{fig:sites_http}
+\end{figure}
+
+\subsection{Gerência e Controle de Acesso (Senhas)}
+
+Na revisão final da topologia (\texttt{cenario4\_equipe8\_lab\_SD\_senhas.pkt}), os três roteadores (\texttt{Router\_01} a \texttt{Router\_03}) e os quatro comutadores (\texttt{SW01} a \texttt{SW04}) receberam política unificada de controle de acesso administrativo, conforme resumido na Tabela~\ref{tab:senhas_acesso}.
+
+\begin{table}[H]
+\centering
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{3.0cm}p{3.8cm}p{3.6cm}p{3.8cm}@{}}
+\toprule
+Equipamentos & Modo Privilegiado & Console (\texttt{line con 0}) & Remoto (\texttt{line vty}) \\
+\midrule
+\texttt{Router\_01}--\texttt{Router\_03} & \texttt{enable password 12345678} & \texttt{password 12345678} (\texttt{login}) & \texttt{vty 0 4}: \texttt{12345678} (\texttt{login}) \\
+\texttt{SW01}--\texttt{SW04} & \texttt{enable password 12345678} & \texttt{password 12345678} (\texttt{login}) & \texttt{vty 0 4}, \texttt{5 15}: \texttt{12345678} (\texttt{login}) \\
+\bottomrule
+\end{tabular}
+\caption{Política unificada de senhas administrativas configurada nos roteadores e switches.}
+\label{tab:senhas_acesso}
+\end{table}
 
 \subsection{Testes e Validação Experimental}
 
@@ -128,8 +179,8 @@ Categoria & Alvo / Comando & Critério de Validação Esperado \\
 Adjacência OSPF e RIB & \texttt{show ip ospf neighbor}, \texttt{show ip route} & Vizinhança \texttt{FULL} entre \texttt{1.1.1.1}, \texttt{2.2.2.2} e \texttt{3.3.3.3}; rotas \texttt{O} com métrica 2 e ECMP nos links opostos. \\
 Conectividade L3 & \texttt{ping} e \texttt{tracert} entre \texttt{PC0} (\texttt{192.168.0.3}) e \texttt{PC4}--\texttt{PC7} & Resposta ICMP sem perda de pacotes atravessando o núcleo óptico em 2 saltos de roteamento. \\
 DHCP e Wi-Fi & \texttt{ipconfig /all} em \texttt{Laptop3}, \texttt{Tablet PC0}, \texttt{Laptop4}, \texttt{Tablet PC1} & Concessão fora da faixa excluída (\texttt{.1}--\texttt{.10}), máscara correta, gateway e DNS \texttt{192.168.0.1}. \\
-DNS e Web HTTP & Navegador para \texttt{http://server1.lab.local} a \texttt{server4.lab.local} & Resolução via \texttt{192.168.0.1} e carregamento dos portais temáticos (CR7, Sabrina, 2Pac e Ulisses). \\
-FTP e NTP & \texttt{ftp server2.lab.local} (\texttt{equipe08}); serviço NTP em \texttt{172.26.0.3} & Autenticação FTP com permissão \texttt{RWDNL} e serviço NTP ativo respondendo na \texttt{REDE\_VERMELHA}. \\
+DNS e Web HTTP & Navegador para \texttt{http://cr7.com}, \texttt{brina.com}, \texttt{2pac.com}, \texttt{itaca.com} & Resolução via \texttt{192.168.0.1} e carregamento dos portais temáticos (CR7, Sabrina, 2Pac e Ulisses). \\
+FTP e NTP & \texttt{ftp brina.com} (\texttt{equipe08}); serviço NTP em \texttt{172.26.0.3} & Autenticação FTP com permissão \texttt{RWDNL} e serviço NTP ativo respondendo na \texttt{REDE\_VERMELHA}. \\
 \bottomrule
 \end{tabular}
 \caption{Matriz de testes experimentais previstos para validação da topologia no Packet Tracer.}
