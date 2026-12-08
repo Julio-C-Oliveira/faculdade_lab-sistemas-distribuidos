@@ -68,8 +68,12 @@ Discentes:
   - `pics/`: `Logo_UFPA.png`, `cenario_real.png`, ilustrações das zonas (`fornalha.png`, `prensa.png`, `resfriamento.png`) e prints futuros.
   - `sections/`: 5 seções modulares (`introduction.tex`, `network_architecture.tex`, `federated_learning.tex`, `validation.tex`, `conclusion.tex`), `appendix.tex`, `figuras/` (3 diagramas TikZ) e `tabelas/`.
   - `template/sbc.bst`: Estilo bibliográfico da SBC.
+- **`apresentacao/`**:
+  - `apresentacao.tex`: Slides de defesa em **Cookie Beamer Theme** (LuaLaTeX + Biber, modo claro UFPA `#2563EB`, overlays estratégicos e notas de apresentador).
+  - Para recompilar: `cd projeto_final/apresentacao && latexmk apresentacao.tex && cp apresentacao.pdf ../entregas/apresentacao_projeto_final_equipe_08_Lab_SD.pdf`
 - **`analise/`**:
   - `relatorio_projeto_final_equipe8_lab_SD.md` e `.html`: Auditoria 100% integral (107 dispositivos, 95 enlaces, portas dos 9 switches, RIB completa e 9 `running-config`).
 - **`entregas/`**:
-  - `projeto_final_equipe_08_Lab_SD.pdf`: Relatório final compilado.
-  - `projeto_final_equipe_08_Lab_SD.zip`: Pacote oficial de submissão (`PDF + PKT` na raiz).
+  - `projeto_final_equipe_08_Lab_SD.pdf`: Relatório final compilado (23 páginas).
+  - `apresentacao_projeto_final_equipe_08_Lab_SD.pdf`: Apresentação de defesa compilada (18 quadros / 32 páginas com overlays).
+  - `projeto_final_equipe_08_Lab_SD.zip`: Pacote oficial de submissão (`PDF do relatório + PKT` na raiz).

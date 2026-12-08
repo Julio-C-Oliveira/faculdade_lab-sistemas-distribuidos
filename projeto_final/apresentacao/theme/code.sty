@@ -1,0 +1,126 @@
+% =============================================================================
+% Cookie Beamer Code & Algorithms (theme/code.sty)
+% =============================================================================
+% Estilos de listings (cookie/cookiebare), ambiente cookiecode, algoritmos
+% (algorithm2e) e defaults para minted.
+% Carregado automaticamente por beamerthemecookie.sty via \RequirePackage{theme/code}.
+% =============================================================================
+\ProvidesPackage{theme/code}[2026/12/02 Cookie Beamer code and algorithms]
+
+\mode<presentation>
+
+% -----------------------------------------------------------------------------
+% Cartão de código (cookiecode)
+% -----------------------------------------------------------------------------
+\newtcblisting{cookiecode}[2][]{%
+  enhanced,
+  listing only,
+  listing engine=listings,
+  listing options={style=cookiebare,language=#2},
+  colback=cookieSoft!72!cookiePaper,
+  colframe=cookieLine,
+  coltext=cookieInk,
+  colbacktitle=cookieAccent!12,
+  coltitle=cookieInk,
+  fonttitle=\bfseries\small,
+  boxrule=.55pt,
+  arc=1.6mm,
+  outer arc=1.6mm,
+  left=1.5mm,
+  right=1.5mm,
+  top=1.2mm,
+  bottom=1.2mm,
+  before skip=.45em,
+  after skip=.45em,
+  #1
+}
+
+% -----------------------------------------------------------------------------
+% Algoritmos (algorithm2e)
+% -----------------------------------------------------------------------------
+\newcommand{\cookiealgokw}[1]{\textcolor{cookieAlgorithmKeyword}{\bfseries\sffamily #1}}
+\newcommand{\cookiealgoarg}[1]{\emph{#1}}
+\newcommand{\cookiealgofunc}[1]{\textsc{#1}}
+\newcommand{\cookiealgodata}[1]{\textsf{#1}}
+\newcommand{\cookiealgonumber}[1]{\textcolor{cookieAlgorithmNumber}{#1}}
+\newcommand{\cookiealgocomment}[1]{{\footnotesize\sffamily\itshape\textcolor{cookieAlgorithmComment}{#1}}}
+
+\newcommand{\cookie@setupalgorithm}{%
+  \ifcookie@algorithmavailable
+    \RestyleAlgo{ruled}%
+    \SetAlgoVlined
+    \LinesNumbered
+    \SetAlFnt{\small}%
+    \SetKwSty{cookiealgokw}%
+    \SetArgSty{cookiealgoarg}%
+    \SetFuncSty{cookiealgofunc}%
+    \SetDataSty{cookiealgodata}%
+    \SetCommentSty{cookiealgocomment}%
+    \SetNoFillComment
+    \SetNlSty{cookiealgonumber}{\scriptsize\sffamily}{}%
+    \SetAlgoNlRelativeSize{-1}%
+    \SetAlgoInsideSkip{smallskip}%
+    \SetAlgoSkip{medskip}%
+    \SetAlgoHangIndent{1.2em}%
+    \SetAlCapFnt{\small\sffamily\bfseries}%
+    \SetAlCapNameFnt{\small\sffamily}%
+    \SetAlCapHSkip{0pt}%
+    \SetAlgoCaptionLayout{centerline}%
+    \SetAlgoCaptionSeparator{:}%
+    \SetKwInput{KwIn}{Input}%
+    \SetKwInput{KwOut}{Output}%
+    \setlength{\algoheightrule}{0.6pt}%
+    \setlength{\algotitleheightrule}{0.6pt}%
+    \setlength{\interspacetitleruled}{4pt}%
+    \setlength{\interspacealgoruled}{4pt}%
+  \fi
+}
+
+% -----------------------------------------------------------------------------
+% Listings e minted
+% -----------------------------------------------------------------------------
+\newcommand{\cookie@setuplistingstyle}{%
+  \@ifpackageloaded{listings}{%
+    \lstdefinestyle{cookiebase}{
+      basicstyle=\usebeamerfont{cookie listing},
+      numbers=none,
+      breaklines=true,
+      breakatwhitespace=false,
+      columns=fullflexible,
+      keepspaces=true,
+      showstringspaces=false,
+      tabsize=2,
+      keywordstyle=\color{cookieAccent}\bfseries,
+      commentstyle=\color{cookieMuted}\itshape,
+      stringstyle=\color{cookieExample},
+      emphstyle=\color{cookieAlert}\bfseries
+    }%
+    \lstdefinestyle{cookie}{
+      style=cookiebase,
+      backgroundcolor=\color{cookieAccent!4},
+      frame=single,
+      rulecolor=\color{cookieLine},
+      framerule=.5pt,
+      framesep=2mm,
+      xleftmargin=.4mm,
+      xrightmargin=.4mm
+    }%
+    \lstdefinestyle{cookiebare}{
+      style=cookiebase,
+      frame=none,
+      backgroundcolor={},
+      xleftmargin=0pt,
+      xrightmargin=0pt
+    }%
+  }{}%
+}
+\cookie@setuplistingstyle
+
+\AtBeginDocument{%
+  \cookie@setupalgorithm
+  \cookie@setuplistingstyle
+  \@ifpackageloaded{minted}{\setminted{breaklines,fontsize=\small}}{}%
+}
+
+\mode<all>
+\endinput

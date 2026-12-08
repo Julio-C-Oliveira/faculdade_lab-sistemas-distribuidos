@@ -1,0 +1,67 @@
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,calc,positioning,shapes.multipart}
+\usepackage[main=brazilian, english]{babel}
+\usepackage{ragged2e}
+\usepackage{csquotes}
+\usepackage[
+  backend=biber,
+  style=authoryear,
+  maxcitenames=2,
+  doi=false,
+  isbn=false,
+  url=true
+]{biblatex}
+\addbibresource{refs.bib}
+
+\definecolor{ufpaBlue}{HTML}{2563EB}
+\usetheme[
+  accent=ufpaBlue,
+  background=light,
+  progressbar=foot,
+  sectionpage=progressbar,
+  subsectionpage=none,
+  numbering=fraction,
+  numberrail=section,
+  block=fill,
+  notes=hide,
+  toc=aftertitle,
+  closing=contact
+]{cookie}
+
+\lstset{style=cookie}
+\setbeamerfont{cookie listing}{family=\ttfamily,size=\scriptsize}
+
+\tikzset{
+  ospf rbox/.style={rectangle, rounded corners=5pt, draw=#1!80!black, fill=#1!12, thick, minimum width=2.85cm, minimum height=1.08cm, align=center},
+  fed stage/.style={rectangle, rounded corners=6pt, draw=#1!80!black, fill=#1!10, thick, text width=3.1cm, minimum height=2.55cm, align=center, inner sep=4pt},
+  fed arr/.style={-{Stealth[length=2.4mm]}, very thick, color=#1}
+}
+
+% Metadados da apresentação
+\title[Projeto Final · Lab. SD]{Aprendizado Federado em Planta Industrial}
+\subtitle{Topologia Multi-Setor sobre Malha OSPFv2, Serviços de Rede e Coordenação Distribuída}
+\cookietagline{UFPA · ICEN · FACOMP · Laboratório de Sistemas Distribuídos}
+
+\cookieaddauthor[Júlio]{Júlio Costa Oliveira}{julio3.oliveir@gmail.com}{UFPA · Mat. 202104940025}
+\cookieaddauthor[Luiz Gabriel]{Luiz Gabriel Santos Moreira}{}{UFPA · Mat. 202304940001}
+\cookieshortauthor{Equipe 08 (Júlio \& Luiz Gabriel)}
+
+\cookielocation{Belém, PA — Equipe 08}
+\date{\today}
+\cookietitleimage{assets/fundo.jpg}
+
+\titlegraphic{%
+  \begin{tikzpicture}
+    \node[circle, fill=white, fill opacity=0.94, text opacity=1, inner sep=5pt, draw=ufpaBlue!50, line width=1pt] {%
+      \includegraphics[height=2.25cm]{assets/Logo_UFPA.png}%
+    };
+  \end{tikzpicture}%
+}
+
+\cookieclosingtitle{Obrigado!}
+\cookieclosingtext{Dúvidas, testes ao vivo no Cisco Packet Tracer e feedback são bem-vindos.}
+\cookieclosingqr{https://github.com/Julio-C-Oliveira/faculdade_lab-sistemas-distribuidos}
+\cookieclosingqrlabel{Repositório GitHub · Topologia, Scripts e Relatório}

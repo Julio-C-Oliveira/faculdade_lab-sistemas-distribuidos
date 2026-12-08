@@ -1,0 +1,203 @@
+%% Cookie -- a LuaLaTeX-first Beamer theme
+%%
+%% Copyright (c) 2026 Charlie Cruz and contributors
+%% Inspired by Lukas Pietzschmann's awesome-beamer (BSD-3-Clause)
+%% and by the public interface/design ideas of Metropolis.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemecookie}[2026/06/21 v0.1.0 Cookie Beamer theme]
+
+\RequirePackage{iftex}
+\RequirePackage{etoolbox}
+\RequirePackage{pgfopts}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\RequirePackage{calc}
+\RequirePackage{microtype}
+\RequirePackage{adjustbox}
+\RequirePackage{listings}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins,listings,breakable}
+\usetikzlibrary{calc,positioning,fit,backgrounds,arrows.meta,shapes.geometric}
+
+\mode<presentation>
+\makeatletter
+
+% Optional, TeX-Live-standard helpers. Cookie keeps graceful fallbacks so the
+% theme still compiles in deliberately minimal installations.
+\newif\ifcookie@qrcodeavailable
+\IfFileExists{qrcode.sty}{\RequirePackage{qrcode}\cookie@qrcodeavailabletrue}{\cookie@qrcodeavailablefalse}
+\newif\ifcookie@penguinavailable
+\IfFileExists{tikzlings-penguins.sty}{\RequirePackage{tikzlings-penguins}\cookie@penguinavailabletrue}{\cookie@penguinavailablefalse}
+\newif\ifcookie@tikzsymbolsavailable
+\IfFileExists{tikzsymbols.sty}{\RequirePackage{tikzsymbols}\cookie@tikzsymbolsavailabletrue}{\cookie@tikzsymbolsavailablefalse}
+\newif\ifcookie@algorithmavailable
+\@ifpackageloaded{algorithm2e}{%
+  \cookie@algorithmavailabletrue
+}{%
+  \IfFileExists{algorithm2e.sty}{%
+    \RequirePackage[ruled,vlined,linesnumbered]{algorithm2e}%
+    \cookie@algorithmavailabletrue
+  }{\cookie@algorithmavailablefalse}%
+}
+
+% -----------------------------------------------------------------------------
+% Options
+% -----------------------------------------------------------------------------
+\def\cookie@accent{cookieAccentDefault}
+\def\cookie@progressbar{foot}
+\def\cookie@sectionpage{progressbar}
+\def\cookie@subsectionpage{none}
+\def\cookie@numbering{fraction}
+\def\cookie@blockstyle{fill}
+\def\cookie@background{light}
+\def\cookie@titleformat{regular}
+\def\cookie@fonts{auto}
+\def\cookie@mathfonts{libertinus}
+\def\cookie@toc{none}
+\def\cookie@numberrail{subsection}
+\def\cookie@numberrailcolor{muted}
+\def\cookie@closing{none}
+\def\cookie@covered{invisible}
+\def\cookie@notes{hide}
+
+\pgfkeys{
+  /cookie/.is family,
+  /cookie/.cd,
+  progressbar/.is choice,
+  progressbar/none/.code       = \def\cookie@progressbar{none},
+  progressbar/head/.code       = \def\cookie@progressbar{head},
+  progressbar/frametitle/.code = \def\cookie@progressbar{frametitle},
+  progressbar/foot/.code       = \def\cookie@progressbar{foot},
+  sectionpage/.is choice,
+  sectionpage/none/.code        = \def\cookie@sectionpage{none},
+  sectionpage/simple/.code      = \def\cookie@sectionpage{simple},
+  sectionpage/progressbar/.code = \def\cookie@sectionpage{progressbar},
+  subsectionpage/.is choice,
+  subsectionpage/none/.code        = \def\cookie@subsectionpage{none},
+  subsectionpage/simple/.code      = \def\cookie@subsectionpage{simple},
+  subsectionpage/progressbar/.code = \def\cookie@subsectionpage{progressbar},
+  numbering/.is choice,
+  numbering/none/.code     = \def\cookie@numbering{none},
+  numbering/counter/.code  = \def\cookie@numbering{counter},
+  numbering/fraction/.code = \def\cookie@numbering{fraction},
+  block/.is choice,
+  block/transparent/.code = \def\cookie@blockstyle{transparent},
+  block/fill/.code        = \def\cookie@blockstyle{fill},
+  background/.is choice,
+  background/light/.code = \def\cookie@background{light},
+  background/dark/.code  = \def\cookie@background{dark},
+  titleformat/.is choice,
+  titleformat/regular/.code   = \def\cookie@titleformat{regular},
+  titleformat/smallcaps/.code = \def\cookie@titleformat{smallcaps},
+  titleformat/allcaps/.code   = \def\cookie@titleformat{allcaps},
+  fonts/.is choice,
+  fonts/auto/.code = \def\cookie@fonts{auto},
+  fonts/none/.code = \def\cookie@fonts{none},
+  mathfonts/.is choice,
+  mathfonts/libertinus/.code = \def\cookie@mathfonts{libertinus},
+  mathfonts/none/.code      = \def\cookie@mathfonts{none},
+  toc/.is choice,
+  toc/none/.code       = \def\cookie@toc{none},
+  toc/aftertitle/.code = \def\cookie@toc{aftertitle},
+  numberrail/.is choice,
+  numberrail/none/.code       = \def\cookie@numberrail{none},
+  numberrail/section/.code    = \def\cookie@numberrail{section},
+  numberrail/subsection/.code = \def\cookie@numberrail{subsection},
+  numberrailcolor/.is choice,
+  numberrailcolor/muted/.code  = \def\cookie@numberrailcolor{muted},
+  numberrailcolor/accent/.code = \def\cookie@numberrailcolor{accent},
+  closing/.is choice,
+  closing/none/.code    = \def\cookie@closing{none},
+  closing/contact/.code = \def\cookie@closing{contact},
+  covered/.is choice,
+  covered/invisible/.code   = \def\cookie@covered{invisible},
+  covered/transparent/.code = \def\cookie@covered{transparent},
+  notes/.is choice,
+  notes/hide/.code   = \def\cookie@notes{hide},
+  notes/show/.code   = \def\cookie@notes{show},
+  notes/second/.code = \def\cookie@notes{second},
+  notes/only/.code   = \def\cookie@notes{only},
+  accent/.code      = \def\cookie@accent{#1},
+  coloraccent/.code = \def\cookie@accent{#1},
+  % Compatibility with common awesome-beamer options.
+  english/.code = {},
+  german/.code  = {},
+  color/.code   = {},
+  notoc/.code   = \def\cookie@toc{none},
+  secslide/.code    = \def\cookie@sectionpage{progressbar},
+  subsecslide/.code = \def\cookie@subsectionpage{progressbar},
+  nonumbersinframetitle/.code = \def\cookie@numberrail{none},
+  .unknown/.code = {\PackageWarning{beamerthemecookie}{Unknown option `\pgfkeyscurrentname' ignored}}
+}
+
+\ProcessPgfPackageOptions{/cookie}
+
+% -----------------------------------------------------------------------------
+% Modular theme components (theme/*.sty)
+% -----------------------------------------------------------------------------
+\RequirePackage{theme/fonttheme}
+\RequirePackage{theme/colortheme}
+\RequirePackage{theme/outertheme}
+\RequirePackage{theme/innertheme}
+\RequirePackage{theme/components}
+\RequirePackage{theme/code}
+
+% -----------------------------------------------------------------------------
+% Formatting helpers
+% -----------------------------------------------------------------------------
+\newcommand{\cookie@format}[1]{%
+  \ifdefstring{\cookie@titleformat}{allcaps}{\MakeUppercase{#1}}{%
+    \ifdefstring{\cookie@titleformat}{smallcaps}{\textsc{#1}}{#1}%
+  }%
+}
+
+\newcommand{\cookie@applycovered}{%
+  \ifdefstring{\cookie@covered}{transparent}{%
+    \setbeamercovered{transparent=18}%
+  }{%
+    \setbeamercovered{invisible}%
+  }%
+}
+
+\newcommand{\cookie@applynotes}{%
+  \ifdefstring{\cookie@notes}{show}{%
+    \setbeameroption{show notes}%
+  }{%
+    \ifdefstring{\cookie@notes}{second}{%
+      \setbeameroption{show notes on second screen=right}%
+    }{%
+      \ifdefstring{\cookie@notes}{only}{%
+        \setbeameroption{show only notes}%
+      }{%
+        \setbeameroption{hide notes}%
+      }%
+    }%
+  }%
+}
+
+\newcommand{\cookieset}[1]{%
+  \pgfkeys{/cookie/.cd,#1}%
+  \cookie@applycolors
+  \cookie@applycovered
+  \cookie@applynotes
+}
+
+\cookie@applycovered
+
+% -----------------------------------------------------------------------------
+% Document defaults
+% -----------------------------------------------------------------------------
+\BeforeBeginEnvironment{tabular}{\renewcommand{\arraystretch}{1.12}}
+\AtBeginDocument{%
+  \cookie@applynotes
+  \hypersetup{
+    linkcolor=cookieAccent,
+    urlcolor=cookieAccent,
+    citecolor=cookieAccent
+  }%
+}
+
+\makeatother
+\mode<all>
+\endinput

@@ -1,0 +1,182 @@
+\section{Arquitetura da Infraestrutura de Rede}
+
+\begin{frame}{Visão Global da Topologia Real}{107 dispositivos ativos e 95 enlaces extraídos do XML oficial}
+  \begin{wide}
+    \begin{columns}[c,onlytextwidth]
+      \column{.58\textwidth}
+        \centering
+        \includegraphics[width=\linewidth,height=.70\textheight,keepaspectratio]{assets/cenario_real.png}
+
+      \column{.39\textwidth}
+        \raggedright
+        \cookiekicker{Domínio OT · 6 Setores}\par\vspace{.15em}
+        \footnotesize Norte, Sul, Leste, Oeste, Nordeste e Sudoeste (\texttt{192.168.10..60.0/24}). Cada setor opera como cliente federado autônomo.\par
+        \vspace{.65em}
+        \cookiekicker{Núcleo Cloud · 10.0.0.0/24}\par\vspace{.15em}
+        \footnotesize \texttt{SBC-Central (.10)}, \texttt{Server-Web (.30)}, \texttt{PC-Monitor} e \texttt{PC-Operador}.\par
+        \vspace{.65em}
+        \cookiekicker{Domínio TI · 2 Redes}\par\vspace{.15em}
+        \footnotesize Administração (\texttt{.100.0/24}) e Engenharia (\texttt{.110.0/24}): servidores, impressoras, PCs, laptops e Wi-Fi corporativo.
+    \end{columns}
+  \end{wide}
+
+  \note{
+    \begin{itemize}
+      \item Apontar as 3 faixas horizontais: 3 setores OT no topo, TI + Cloud no centro e 3 setores OT na base.
+      \item Destacar o anel roxo de enlaces WAN OSPF interligando os 9 roteadores.
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}{Arquitetura Modular de um Setor OT}{Padrão replicado nos 6 setores de produção}
+  \begin{columns}[c,onlytextwidth]
+    \column{.62\textwidth}
+      \resizebox{\linewidth}{!}{%
+      \begin{tikzpicture}[
+        font=\sffamily\footnotesize,
+        dev/.style={cookie node, minimum width=2.25cm, minimum height=.82cm, align=center},
+        iot/.style={rectangle, rounded corners=3pt, draw=cookieAlert!80, fill=cookieAlert!8, thick, minimum width=1.45cm, minimum height=.62cm, align=center, font=\sffamily\scriptsize}
+      ]
+        \node[cookie accent node, minimum width=3.5cm] (r) at (4.5, 4.7) {\textbf{Router-X} · \texttt{.1/24} (OSPF + DHCP)};
+        \node[dev, minimum width=3.4cm] (sw) at (4.5, 3.4) {\textbf{Switch-X} (2960) · Gi0/1 + Fa0/1--4};
+
+        \node[dev] (ap)  at (0.4, 1.7) {\textbf{AP-X}\\\texttt{FL-X}};
+        \node[dev] (ihm) at (3.1, 1.7) {\textbf{PC-IHM}\\\texttt{.20}};
+        \node[dev, draw=cookieExample, fill=cookieExample!10] (sbc) at (5.9, 1.7) {\textbf{SBC-Edge}\\\texttt{.2} (FL)};
+        \node[dev, draw=ufpaBlue, fill=ufpaBlue!10] (mcu) at (8.8, 1.7) {\textbf{MCU-X}\\\texttt{.10}};
+
+        \node[dev, minimum width=1.9cm, minimum height=.65cm, font=\sffamily\scriptsize] (pda) at (0.4, 0.25) {2 PDAs\\DHCP \texttt{.100+}};
+        \node[iot, minimum width=2.0cm] (sir) at (5.9, 0.25) {\textbf{Sirene D0}\\risco $>70\%$};
+        \node[iot, minimum width=2.2cm] (pot) at (8.8, 0.25) {\textbf{4 Pot. A0--A3}\\estresse $+40$};
+
+        \draw[cookie arrow] (r) -- (sw);
+        \draw[thick, color=cookieInk!65] (sw) -- (ap);
+        \draw[thick, color=cookieInk!65] (sw) -- (ihm);
+        \draw[thick, color=cookieInk!65] (sw) -- (sbc);
+        \draw[thick, color=cookieInk!65] (sw) -- (mcu);
+        \draw[thick, dotted, color=ufpaBlue] (ap) -- (pda);
+        \draw[cookie arrow, color=cookieAlert] (sbc) -- (sir);
+        \draw[thick, dashed, color=cookieWarm!85!black] (mcu) -- (pot);
+        \draw[-{Stealth[length=2.2mm]}, thick, color=cookieExample, bend right=30] (mcu.north) to node[above, font=\sffamily\scriptsize, fill=cookiePaper, inner sep=1pt] {UDP 5001 (1 Hz)} (sbc.north);
+      \end{tikzpicture}}
+
+    \column{.35\textwidth}
+      \begin{cookiecard}[title=Convenção de IPs por Setor]
+        \footnotesize
+        \begin{tabularx}{\linewidth}{@{}lX@{}}
+          \toprule
+          \textbf{Final} & \textbf{Ativo} \\
+          \midrule
+          \texttt{.1} & Gateway (\texttt{Gi0/0} passive) \\
+          \texttt{.2} & \texttt{SBC-Edge} (Cliente FL) \\
+          \texttt{.10} & \texttt{MCU} (Sensores UDP) \\
+          \texttt{.20} & \texttt{PC-IHM} (Operador) \\
+          \texttt{.100+} & Smartphones via DHCP \\
+          \bottomrule
+        \end{tabularx}
+      \end{cookiecard}
+      \vspace{.45em}
+      \footnotesize\textcolor{cookieMuted}{Portas fixas no switch: \texttt{Fa0/1} SBC, \texttt{Fa0/2} MCU, \texttt{Fa0/3} AP, \texttt{Fa0/4} IHM.}
+  \end{columns}
+
+  \note{
+    \begin{itemize}
+      \item A padronização dos últimos octetos e das portas do Switch 2960 facilita manutenção, depuração e auditoria nos 6 setores.
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}{Plano de Endereçamento IPv4}{9 sub-redes LAN \texttt{/24} e 11 enlaces WAN ponto a ponto \texttt{/30}}
+  \begin{columns}[T,onlytextwidth]
+    \column{.56\textwidth}
+      \cookiekicker{Sub-redes LAN (/24)}\par\vspace{.35em}
+      \scriptsize
+      \begin{tabularx}{\linewidth}{@{}l l X@{}}
+        \toprule
+        \textbf{Rede} & \textbf{Sub-rede} & \textbf{Serviço / Papel} \\
+        \midrule
+        Setor Norte & \texttt{192.168.10.0/24} & OT · DHCP \texttt{FL-NORTE} \\
+        Setor Sul & \texttt{192.168.20.0/24} & OT · DHCP \texttt{FL-SUL} \\
+        Setor Leste & \texttt{192.168.30.0/24} & OT · DHCP \texttt{FL-LESTE} \\
+        Setor Oeste & \texttt{192.168.40.0/24} & OT · DHCP \texttt{FL-OESTE} \\
+        Setor Nordeste & \texttt{192.168.50.0/24} & OT · DHCP \texttt{FL-NORDESTE} \\
+        Setor Sudoeste & \texttt{192.168.60.0/24} & OT · DHCP \texttt{FL-SUDOESTE} \\
+        \midrule
+        Cloud (FL) & \texttt{10.0.0.0/24} & \texttt{SBC-Central .10}, \texttt{Web .30} \\
+        Administração & \texttt{192.168.100.0/24} & TI · DHCP \texttt{ADMIN-WIFI} \\
+        Engenharia & \texttt{192.168.110.0/24} & TI · Estático (sem Wi-Fi) \\
+        \bottomrule
+      \end{tabularx}
+
+    \column{.41\textwidth}
+      \cookiekicker{Enlaces WAN (/30) · 172.16.0.x}\par\vspace{.35em}
+      \scriptsize
+      \begin{tabularx}{\linewidth}{@{}l X@{}}
+        \toprule
+        \textbf{Prefixo} & \textbf{Pontas (.1 $\leftrightarrow$ .2)} \\
+        \midrule
+        \texttt{.0/30} · \texttt{.4/30} & Oeste--Norte · Norte--Nordeste \\
+        \texttt{.8/30} · \texttt{.12/30} & Sudoeste--Sul · Sul--Leste \\
+        \texttt{.16/30} · \texttt{.20/30} & Oeste--Sudoeste · Nordeste--Leste \\
+        \texttt{.24/30} & Norte $\leftrightarrow$ Cloud \\
+        \texttt{.28/30} · \texttt{.32/30} & Cloud--Admin · Cloud--Eng \\
+        \texttt{.36/30} · \texttt{.40/30} & Admin--Oeste · Eng--Nordeste \\
+        \bottomrule
+      \end{tabularx}
+      \vspace{.45em}
+      \begin{block}{Auditoria de Endereçamento}
+        \scriptsize \textbf{69 IPs estáticos únicos} (31 interfaces de roteadores + 38 hosts) sem nenhum conflito no XML.
+      \end{block}
+  \end{columns}
+
+  \note{
+    \begin{itemize}
+      \item Blocos RFC 1918 bem separados: 10/24 para Cloud, 192.168.10-60 para OT, 192.168.100-110 para TI e 172.16.0.0-40/30 para WAN.
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}{Serviços de Rede: DHCP, Wi-Fi e Portais HTTP}{Acesso móvel em chão de fábrica e convivência TI/OT}
+  \begin{columns}[T,onlytextwidth]
+    \column{.31\textwidth}
+      \cookiekicker{DHCP Distribuído}\par\vspace{.45em}
+      \begin{cookiecard}[title=7 Escopos Locais]
+        \footnotesize
+        \begin{itemize}
+          \item Configurados nos 6 roteadores OT + \texttt{Router-Admin}.
+          \item Exclusão \texttt{.1}--\texttt{.99} protege toda a infraestrutura estática.
+          \item Entrega dinâmica a partir de \texttt{.100}.
+        \end{itemize}
+      \end{cookiecard}
+
+    \column{.31\textwidth}
+      \cookiekicker{Acesso Sem Fio (WLAN)}\par\vspace{.45em}
+      \begin{cookiecard}[title=7 APs · 14 Smartphones]
+        \footnotesize
+        \begin{itemize}
+          \item 6 SSIDs OT (\texttt{FL-<SETOR>}) + \texttt{ADMIN-WIFI}.
+          \item Operadores acompanham o painel ao vivo de forma móvel via \texttt{http://10.0.0.30}.
+        \end{itemize}
+      \end{cookiecard}
+
+    \column{.31\textwidth}
+      \cookiekicker{Servidores HTTP (TCP 80)}\par\vspace{.45em}
+      \begin{cookiecard}[title=3 Servidores + Central]
+        \footnotesize
+        \begin{itemize}
+          \item \texttt{Server-Web (.0.30)}: vitrine com \texttt{iframe} do painel.
+          \item \texttt{Server-Arquivos (.100.10)} e \texttt{Server-Manutencao (.110.10)}: intranets TI (fora do FL).
+        \end{itemize}
+      \end{cookiecard}
+  \end{columns}
+
+  \vfill
+  \footnotesize\textcolor{cookieMuted}{\textbf{Nota arquitetural:} nesta versão não há VLANs 802.1Q, ACLs nem NAT — todo encaminhamento inter-domínios é provido pelo OSPFv2 Área 0.}
+
+  \note{
+    \begin{itemize}
+      \item Explicar que os 14 smartphones conectam automaticamente nos 7 APs e pegam IP via DHCP sem colidir com SBCs, MCUs ou servidores.
+      \item Deixar transparente que TI e OT têm conectividade plena nesta versão (ACLs entram como trabalho futuro).
+    \end{itemize}
+  }
+\end{frame}

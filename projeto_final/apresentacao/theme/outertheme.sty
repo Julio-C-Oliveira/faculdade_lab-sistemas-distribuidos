@@ -1,0 +1,265 @@
+% =============================================================================
+% Cookie Beamer Outer Theme (theme/outertheme.sty)
+% =============================================================================
+% Moldura externa dos slides: margens, imagens de fundo, barras de progresso,
+% headline, frametitle (com number rail), footline adaptativo e note page.
+% Carregado automaticamente por beamerthemecookie.sty via \RequirePackage{theme/outertheme}.
+% =============================================================================
+\ProvidesPackage{theme/outertheme}[2026/12/02 Cookie Beamer outer theme]
+
+\mode<presentation>
+
+% -----------------------------------------------------------------------------
+% Margens
+% -----------------------------------------------------------------------------
+\setbeamersize{text margin left=.070\paperwidth,text margin right=.055\paperwidth}
+\setbeamersize{description width=.7cm}
+
+% -----------------------------------------------------------------------------
+% Imagens de fundo em tela cheia (global e por frame)
+% -----------------------------------------------------------------------------
+\newif\ifcookie@backgroundframe
+\cookie@backgroundframefalse
+\def\cookie@framebgimage{}
+\def\cookie@framebgfit{cover}
+\def\cookie@framebgopacity{1}
+\def\cookie@framebgoverlay{cookieInk}
+\def\cookie@framebgoverlayopacity{0}
+
+\define@key{beamerframe}{bgimage}{\global\cookie@backgroundframetrue\gdef\cookie@framebgimage{#1}}
+\define@key{beamerframe}{bgfit}{\global\cookie@backgroundframetrue\gdef\cookie@framebgfit{#1}}
+\define@key{beamerframe}{bgopacity}{\global\cookie@backgroundframetrue\gdef\cookie@framebgopacity{#1}}
+\define@key{beamerframe}{bgoverlay}{\global\cookie@backgroundframetrue\gdef\cookie@framebgoverlay{#1}}
+\define@key{beamerframe}{bgoverlayopacity}{\global\cookie@backgroundframetrue\gdef\cookie@framebgoverlayopacity{#1}}
+
+\newcommand{\cookie@backgroundgraphic}[1]{%
+  \ifdefstring{\cookie@framebgfit}{contain}{%
+    \includegraphics[width=\paperwidth,height=\paperheight,keepaspectratio]{#1}%
+  }{%
+    \ifdefstring{\cookie@framebgfit}{stretch}{%
+      \includegraphics[width=\paperwidth,height=\paperheight]{#1}%
+    }{%
+      \adjustbox{min size={\paperwidth}{\paperheight},center}{\includegraphics{#1}}%
+    }%
+  }%
+}
+
+\setbeamertemplate{background canvas}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \usebeamercolor{background canvas}%
+    \fill[bg] (current page.south west) rectangle (current page.north east);
+    \def\cookie@activebg{}%
+    \ifdefempty{\cookie@framebgimage}{%
+      \let\cookie@activebg\insertcookiebackgroundimage
+    }{%
+      \let\cookie@activebg\cookie@framebgimage
+    }%
+    \ifdefempty{\cookie@activebg}{}{%
+      \begin{scope}
+        \clip (current page.south west) rectangle (current page.north east);
+        \node[anchor=center,inner sep=0,opacity=\cookie@framebgopacity]
+          at (current page.center) {\cookie@backgroundgraphic{\cookie@activebg}};
+        \fill[\cookie@framebgoverlay,opacity=\cookie@framebgoverlayopacity]
+          (current page.south west) rectangle (current page.north east);
+      \end{scope}
+    }%
+  \end{tikzpicture}%
+}
+
+% Reset frame-local background state after shipout so a photo never leaks.
+\apptocmd{\beamer@reseteecodes}{%
+  \ifcookie@backgroundframe
+    \gdef\cookie@framebgimage{}%
+    \gdef\cookie@framebgfit{cover}%
+    \gdef\cookie@framebgopacity{1}%
+    \gdef\cookie@framebgoverlay{cookieInk}%
+    \gdef\cookie@framebgoverlayopacity{0}%
+    \global\cookie@backgroundframefalse
+  \fi
+}{}{%
+  \PackageWarning{theme/outertheme}{Could not patch \string\beamer@reseteecodes; frame-local background state may leak}%
+}
+
+% -----------------------------------------------------------------------------
+% Barras de progresso
+% -----------------------------------------------------------------------------
+\newdimen\cookie@progresswidth
+\newdimen\cookie@sectionbarwidth
+\cookie@sectionbarwidth=.58\paperwidth
+
+\newcommand{\cookie@computeprogress}[1]{%
+  \cookie@progresswidth=0pt%
+  \@tempcnta=\inserttotalframenumber\relax
+  \@tempcntb=\insertframenumber\relax
+  % Cap the ratio at 1 on the first run so the dimension never overflows.
+  \ifnum\@tempcnta<\@tempcntb\relax\@tempcnta=\@tempcntb\relax\fi
+  \ifnum\@tempcnta>0\relax
+    \cookie@progresswidth=#1\relax
+    \divide\cookie@progresswidth by \@tempcnta
+    \multiply\cookie@progresswidth by \@tempcntb
+  \fi
+}
+
+\newcommand{\cookie@progressrule}[1]{%
+  \cookie@computeprogress{#1}%
+  \begin{tikzpicture}[baseline]
+    \path[use as bounding box] (0,-.055cm) rectangle (#1,.10cm);
+    \clip (0,-.055cm) rectangle (#1,.10cm);
+    \fill[cookieLine] (0,0) rectangle (#1,.045cm);
+    \fill[cookieAccent] (0,0) rectangle (\cookie@progresswidth,.045cm);
+    \fill[cookieAccent] (\cookie@progresswidth,.0225cm) circle[radius=.055cm];
+  \end{tikzpicture}%
+}
+
+% -----------------------------------------------------------------------------
+% Navegação e headline
+% -----------------------------------------------------------------------------
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{%
+  \ifdefstring{\cookie@progressbar}{head}{\hbox{\cookie@progressrule{\paperwidth}}}{}%
+}
+
+% -----------------------------------------------------------------------------
+% Frametitle e number rail
+% -----------------------------------------------------------------------------
+\newdimen\cookie@frametitleleftmargin
+\newdimen\cookie@frametitlerightmargin
+\newdimen\cookie@numberrailwidth
+\newdimen\cookie@frametitlegap
+\newcommand{\cookie@setframetitledimensions}{%
+  \cookie@frametitleleftmargin=.105\paperwidth
+  \cookie@frametitlerightmargin=.055\paperwidth
+  \cookie@numberrailwidth=.065\paperwidth
+  \cookie@frametitlegap=.014\paperwidth
+}
+\cookie@setframetitledimensions
+
+\newcommand{\cookie@railnumber}{%
+  \ifdefstring{\cookie@numberrail}{none}{}{%
+    \ifnum\value{section}>0
+      {\cookie@railsectioncolor\insertsectionnumber}%
+      \ifdefstring{\cookie@numberrail}{subsection}{%
+        \ifnum\value{subsection}>0{\cookie@railsubsectioncolor.\insertsubsectionnumber}\fi
+      }{}%
+    \else
+      % The rail is structural, not a duplicate page counter. Introductory
+      % frames (including the automatic agenda) therefore leave it empty.
+    \fi
+  }%
+}
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \cookie@setframetitledimensions
+  \hbox to \textwidth{\hspace*{-\beamer@leftmargin}%
+  \begin{beamercolorbox}[wd=\paperwidth,sep=0pt]{frametitle}%
+    \vbox{%
+      \vskip.18cm
+      \hbox to \paperwidth{%
+        \hskip\cookie@frametitleleftmargin
+        \vtop{%
+          \hsize=\cookie@numberrailwidth
+          \usebeamerfont{number rail}%
+          \makebox[\hsize][l]{%
+            \adjustbox{max width=\hsize}{\strut\cookie@railnumber\strut}%
+          }\par
+        }%
+        \hskip\cookie@frametitlegap
+        \vtop{%
+          \hsize=\dimexpr\paperwidth-\cookie@frametitleleftmargin-\cookie@numberrailwidth-\cookie@frametitlegap-\cookie@frametitlerightmargin\relax
+          \raggedright
+          {\usebeamerfont{frametitle}\cookie@format{\strut\insertframetitle\strut}\par}%
+          \ifx\insertframesubtitle\@empty\else
+            \vskip.04cm
+            {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}%
+              \strut\insertframesubtitle\strut\par}%
+          \fi
+        }%
+        \hfil
+      }%
+      \vskip.16cm
+    }%
+  \end{beamercolorbox}\hss}%
+  \par\nointerlineskip
+  \hbox to \textwidth{\hspace*{-\beamer@leftmargin}%
+  \ifdefstring{\cookie@progressbar}{frametitle}{%
+    \hbox{\cookie@progressrule{\paperwidth}}%
+  }{%
+    \cookie@frametitledivider
+  }\hss}%
+}
+
+% -----------------------------------------------------------------------------
+% Rodapé (footline) e numeração
+% -----------------------------------------------------------------------------
+\newcommand{\cookie@insertnumber}{%
+  \ifdefstring{\cookie@numbering}{none}{}{%
+    \ifdefstring{\cookie@numbering}{counter}{\insertframenumber}{\insertframenumber\,/\,\inserttotalframenumber}%
+  }%
+}
+
+\newsavebox{\cookie@footauthorbox}
+\newdimen\cookie@footauthorminwd
+\cookie@footauthorminwd=.135\paperwidth
+
+\setbeamertemplate{footline}{%
+  \leavevmode\vbox{%
+    \ifdefstring{\cookie@progressbar}{foot}{\hbox{\cookie@progressrule{\paperwidth}}}{}%
+    \hbox{%
+      \begin{beamercolorbox}[wd=.82\paperwidth,ht=2.7ex,dp=1.15ex,leftskip=.045\paperwidth,rightskip=.012\paperwidth]{footline}%
+        \usebeamerfont{footline}%
+        \sbox{\cookie@footauthorbox}{\cookie@footlineauthor}%
+        \ifdim\wd\cookie@footauthorbox>0pt\relax
+          \ifdim\wd\cookie@footauthorbox<\cookie@footauthorminwd
+            \makebox[\cookie@footauthorminwd][l]{\usebox{\cookie@footauthorbox}}\hspace{.012\paperwidth}%
+          \else
+            \usebox{\cookie@footauthorbox}\hspace{.024\paperwidth}%
+          \fi
+        \fi
+        \insertshorttitle%
+        \ifx\insertsectionhead\@empty\else\hfill\cookie@footersection{\insertsectionhead}\fi%
+      \end{beamercolorbox}%
+      \begin{beamercolorbox}[
+        wd=.18\paperwidth,
+        ht=2.7ex,
+        dp=1.15ex,
+        leftskip=.027\paperwidth,
+        rightskip=.014\paperwidth plus 1fil
+      ]{footline right}%
+        \usebeamerfont{footline number}\strut\cookie@insertnumber
+      \end{beamercolorbox}%
+    }%
+  }%
+}
+
+% -----------------------------------------------------------------------------
+% Página de notas (note page)
+% -----------------------------------------------------------------------------
+\setbeamertemplate{note page}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[cookiePaper] (current page.south west) rectangle (current page.north east);
+    \fill[cookieAccent] (current page.south west) rectangle ($(current page.north west)+(.014\paperwidth,0)$);
+  \end{tikzpicture}%
+  \begingroup\color{cookieInk}\usebeamerfont{note page}
+  \vspace*{.045\paperheight}%
+  \begin{minipage}[t]{.61\paperwidth}
+    \cookiekicker{Speaker notes}\par\vspace{.55em}
+    {\usebeamerfont{cookie note title}\insertshortframetitle\par}%
+    \vspace{.35em}
+    {\footnotesize\color{cookieMuted}%
+      \insertsectionhead%
+      \ifx\insertsubsectionhead\@empty\else\hspace{.55em}/\hspace{.55em}\insertsubsectionhead\fi
+    }%
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[t]{.27\paperwidth}
+    \raggedleft\insertslideintonotes{0.25}
+  \end{minipage}%
+  \par\vspace{.55em}
+  {\color{cookieLine}\rule{\textwidth}{.45pt}}\par\vspace{.8em}
+  \insertnote
+  \endgroup
+}
+
+\mode<all>
+\endinput

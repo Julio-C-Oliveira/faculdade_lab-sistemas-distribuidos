@@ -1,0 +1,198 @@
+% =============================================================================
+% Cookie Beamer Font Theme (theme/fonttheme.sty)
+% =============================================================================
+% Controle centralizado de todas as fontes e tamanhos do tema Cookie.
+% Carregado automaticamente por beamerthemecookie.sty via \RequirePackage{theme/fonttheme}.
+%
+% Para ajustar qualquer elemento em uma apresentação específica sem editar este
+% arquivo, basta sobrescrever o \setbeamerfont correspondente em
+% sections/00-definitions.tex (após \usetheme[...]{cookie}).
+% =============================================================================
+\ProvidesPackage{theme/fonttheme}[2026/12/02 Cookie Beamer font theme]
+
+\mode<presentation>
+
+\providecommand{\cookie@fonts}{auto}
+\providecommand{\cookie@mathfonts}{libertinus}
+
+% -----------------------------------------------------------------------------
+% 1. Famílias tipográficas (texto, monoespaçada e matemática)
+% -----------------------------------------------------------------------------
+\newcommand{\cookie@setuplibertinusmath}{%
+  \ifPDFTeX
+    \PackageWarning{beamerfontthemecookie}{Libertinus Math requires LuaLaTeX or XeLaTeX; using Beamer's default math fonts}%
+  \else
+    \IfFileExists{unicode-math.sty}{%
+      \RequirePackage{fontspec}%
+      \RequirePackage{unicode-math}%
+      \usefonttheme{professionalfonts}%
+      \IfFileExists{LibertinusMath-Regular.otf}{%
+        \setmathfont{LibertinusMath-Regular.otf}[BoldFont=LibertinusMath-Regular.otf]%
+      }{%
+        \IfFontExistsTF{Libertinus Math}{%
+          \setmathfont{Libertinus Math}%
+        }{%
+          \PackageWarning{beamerfontthemecookie}{Libertinus Math not found; using unicode-math's default math font}%
+        }%
+      }%
+    }{%
+      \PackageWarning{beamerfontthemecookie}{unicode-math.sty not found; using Beamer's default math fonts}%
+    }%
+  \fi
+}
+
+\newcommand{\cookie@setupmathfonts}{%
+  \ifdefstring{\cookie@mathfonts}{libertinus}{%
+    \cookie@setuplibertinusmath
+  }{}%
+}
+\cookie@setupmathfonts
+
+\newcommand{\cookie@setupfonts}{%
+  \ifdefstring{\cookie@fonts}{auto}{%
+    \ifPDFTeX
+      \RequirePackage[T1]{fontenc}%
+      \IfFileExists{FiraSans.sty}{\RequirePackage[sfdefault]{FiraSans}}{\RequirePackage{lmodern}}%
+    \else
+      \RequirePackage{fontspec}%
+      \defaultfontfeatures{Ligatures=TeX,Scale=MatchLowercase}%
+      \IfFileExists{NotoSans-Regular.ttf}{%
+        \setmainfont{NotoSans-Regular.ttf}[
+          BoldFont=NotoSans-Bold.ttf,
+          ItalicFont=NotoSans-Italic.ttf,
+          BoldItalicFont=NotoSans-BoldItalic.ttf
+        ]%
+        \setsansfont{NotoSans-Regular.ttf}[
+          BoldFont=NotoSans-Bold.ttf,
+          ItalicFont=NotoSans-Italic.ttf,
+          BoldItalicFont=NotoSans-BoldItalic.ttf
+        ]%
+      }{%
+        \IfFontExistsTF{Noto Sans}{%
+          \setmainfont{Noto Sans}%
+          \setsansfont{Noto Sans}%
+        }{%
+          \IfFontExistsTF{TeX Gyre Heros}{\setmainfont{TeX Gyre Heros}\setsansfont{TeX Gyre Heros}}{}%
+        }%
+      }%
+      \IfFileExists{NotoSansMono-Regular.ttf}{%
+        \setmonofont{NotoSansMono-Regular.ttf}[
+          Scale=0.90,
+          BoldFont=NotoSansMono-Bold.ttf,
+          ItalicFont=NotoSansMono-Regular.ttf,
+          BoldItalicFont=NotoSansMono-Bold.ttf
+        ]%
+      }{%
+        \IfFontExistsTF{Noto Sans Mono}{%
+          \setmonofont{Noto Sans Mono}[Scale=0.90]%
+        }{%
+          \IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[Scale=0.90]}{}%
+        }%
+      }%
+    \fi
+    \renewcommand{\familydefault}{\sfdefault}%
+  }{}%
+}
+\cookie@setupfonts
+
+% -----------------------------------------------------------------------------
+% 2. Slides de conteúdo (texto base, cabeçalhos, blocos, citações, código, notas)
+% -----------------------------------------------------------------------------
+\setbeamerfont{normal text}{size=\fontsize{11.8}{14.4}}
+\setbeamerfont{frametitle}{size=\fontsize{17}{20},series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\fontsize{9.5}{12}}
+\setbeamerfont{number rail}{size=\fontsize{17}{20},series=\bfseries}
+\setbeamerfont{block title}{series=\bfseries}
+\setbeamerfont{caption}{size=\scriptsize}
+\setbeamerfont{cookie kicker}{size=\fontsize{7.5}{9},series=\bfseries}
+\setbeamerfont{cookie quote}{size=\fontsize{16}{21},shape=\itshape}
+\setbeamerfont{cookie quote author}{size=\small,series=\bfseries}
+\setbeamerfont{cookie listing}{family=\ttfamily,size=\small}
+\setbeamerfont{note page}{size=\small}
+\setbeamerfont{cookie note title}{size=\fontsize{18}{22},series=\bfseries}
+
+% -----------------------------------------------------------------------------
+% 3. Capa (Title Page)
+% -----------------------------------------------------------------------------
+\setbeamerfont{title}{size=\fontsize{27}{31},series=\bfseries}
+\setbeamerfont{subtitle}{size=\fontsize{11.4}{15}}
+\setbeamerfont{author}{size=\normalsize,series=\bfseries}
+\setbeamerfont{institute}{size=\small,series=\mdseries}
+\setbeamerfont{date}{size=\small,series=\mdseries}
+
+% Blocos de autores na capa (1 autor)
+\setbeamerfont{cookie title author 1 name}{size=\fontsize{11.5}{13.5},series=\bfseries}
+\setbeamerfont{cookie title author 1 email}{size=\fontsize{9.5}{11.5},series=\mdseries}
+\setbeamerfont{cookie title author 1 institute}{size=\fontsize{9.5}{11.5},series=\mdseries}
+
+% Blocos de autores na capa (2 autores — grade 2 colunas)
+\setbeamerfont{cookie title author 2 name}{size=\fontsize{11}{13},series=\bfseries}
+\setbeamerfont{cookie title author 2 email}{size=\fontsize{9}{11},series=\mdseries}
+\setbeamerfont{cookie title author 2 institute}{size=\fontsize{9}{11},series=\mdseries}
+
+% Blocos de autores na capa (3–4 autores — grade 2 colunas)
+\setbeamerfont{cookie title author 4 name}{size=\fontsize{10}{12},series=\bfseries}
+\setbeamerfont{cookie title author 4 email}{size=\fontsize{8.2}{10},series=\mdseries}
+\setbeamerfont{cookie title author 4 institute}{size=\fontsize{8.2}{10},series=\mdseries}
+
+% Blocos de autores na capa (5+ autores — grade 2 colunas compacta)
+\setbeamerfont{cookie title author 5 name}{size=\fontsize{9}{10.8},series=\bfseries}
+\setbeamerfont{cookie title author 5 email}{size=\fontsize{7.5}{9},series=\mdseries}
+\setbeamerfont{cookie title author 5 institute}{size=\fontsize{7.5}{9},series=\mdseries}
+
+% -----------------------------------------------------------------------------
+% 4. Agenda / Sumário (TOC)
+% -----------------------------------------------------------------------------
+\setbeamerfont{cookie agenda watermark}{size=\fontsize{86}{86},series=\bfseries}
+\setbeamerfont{cookie agenda kicker}{size=\fontsize{7.5}{9},series=\bfseries}
+\setbeamerfont{cookie agenda title}{size=\fontsize{31}{35},series=\bfseries}
+\setbeamerfont{cookie agenda section}{size=\fontsize{9.3}{11},series=\bfseries}
+\setbeamerfont{cookie agenda section number}{size=\fontsize{12}{13.2},series=\bfseries}
+\setbeamerfont{cookie agenda subsection}{size=\fontsize{8.3}{10},series=\mdseries}
+\setbeamerfont{cookie agenda subsection number}{size=\fontsize{7.7}{9},series=\bfseries}
+
+% -----------------------------------------------------------------------------
+% 5. Divisórias de seção e subseção
+% -----------------------------------------------------------------------------
+\setbeamerfont{section title}{size=\fontsize{27}{31},series=\bfseries}
+\setbeamerfont{cookie section number}{size=\fontsize{46}{46},series=\bfseries}
+
+\setbeamerfont{subsection title}{size=\fontsize{22}{26},series=\bfseries}
+\setbeamerfont{cookie subsection kicker}{size=\fontsize{7.5}{9},series=\bfseries}
+\setbeamerfont{cookie subsection counter}{size=\fontsize{6.8}{8},series=\bfseries}
+\setbeamerfont{cookie subsection watermark}{size=\fontsize{58}{58},series=\bfseries}
+
+% -----------------------------------------------------------------------------
+% 6. Rodapé (Footline)
+% -----------------------------------------------------------------------------
+\setbeamerfont{footline}{size=\fontsize{6.8}{8},series=\mdseries}
+\setbeamerfont{footline number}{size=\fontsize{7.2}{8.4},series=\bfseries}
+
+% -----------------------------------------------------------------------------
+% 7. Slide de encerramento (Closing / Standout)
+% -----------------------------------------------------------------------------
+\setbeamerfont{standout}{size=\fontsize{29}{34},series=\bfseries}
+\setbeamerfont{cookie closing qr label}{size=\fontsize{7.2}{9},series=\mdseries}
+
+% Blocos de autores no encerramento (1 autor)
+\setbeamerfont{cookie closing author 1 name}{size=\fontsize{11.5}{13.5},series=\bfseries}
+\setbeamerfont{cookie closing author 1 email}{size=\fontsize{9.5}{11.5},series=\mdseries}
+\setbeamerfont{cookie closing author 1 institute}{size=\fontsize{9}{11},series=\mdseries}
+
+% Blocos de autores no encerramento (2 autores)
+\setbeamerfont{cookie closing author 2 name}{size=\fontsize{11}{13},series=\bfseries}
+\setbeamerfont{cookie closing author 2 email}{size=\fontsize{9}{11},series=\mdseries}
+\setbeamerfont{cookie closing author 2 institute}{size=\fontsize{9}{11},series=\mdseries}
+
+% Blocos de autores no encerramento (3–4 autores)
+\setbeamerfont{cookie closing author 4 name}{size=\fontsize{10}{12},series=\bfseries}
+\setbeamerfont{cookie closing author 4 email}{size=\fontsize{8.2}{10},series=\mdseries}
+\setbeamerfont{cookie closing author 4 institute}{size=\fontsize{8.2}{10},series=\mdseries}
+
+% Blocos de autores no encerramento (5+ autores)
+\setbeamerfont{cookie closing author 5 name}{size=\fontsize{9}{10.8},series=\bfseries}
+\setbeamerfont{cookie closing author 5 email}{size=\fontsize{7.5}{9},series=\mdseries}
+\setbeamerfont{cookie closing author 5 institute}{size=\fontsize{7.5}{9},series=\mdseries}
+
+\mode<all>
+\endinput

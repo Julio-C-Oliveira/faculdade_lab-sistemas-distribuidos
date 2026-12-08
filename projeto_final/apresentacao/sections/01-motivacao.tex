@@ -1,0 +1,76 @@
+\section{Contexto e Motivação}
+
+\begin{frame}{Por que descentralizar o monitoramento?}{Limitações do modelo centralizado frente a uma rede WAN real}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \begin{alertblock}{Abordagem Centralizada (Clássica)}
+        \footnotesize
+        \begin{itemize}
+          \item Todos os setores enviam \textbf{dados brutos} continuamente até a Cloud.
+          \item \textbf{Gargalo de banda} e sensibilidade a latência na WAN.
+          \item \textbf{Ponto único de falha:} se a WAN cai, o setor perde a detecção.
+          \item Exposição de dados operacionais (OT) fora da sub-rede local.
+        \end{itemize}
+      \end{alertblock}
+
+    \column{.48\textwidth}
+      \begin{exampleblock}{Abordagem Federada na Borda}
+        \footnotesize
+        \begin{itemize}
+          \item Dados brutos \textbf{nunca saem da LAN \texttt{/24}} de cada setor.
+          \item Apenas um vetor compacto (\textbf{55 pesos}) cruza a malha OSPF.
+          \item \textbf{Autonomia física:} sirene (\texttt{D0}) atua localmente mesmo em partição WAN.
+          \item Agregação tolerante a atrasos e quedas \parencite{mcmahan2017fedavg}.
+        \end{itemize}
+      \end{exampleblock}
+  \end{columns}
+
+  \vfill
+  \cookiebadge{Sistemas Distribuídos} \hspace{.35em}
+  \cookiebadge{Edge OT} \hspace{.35em}
+  \cookiebadge{OSPFv2} \hspace{.35em}
+  \cookiebadge{Tolerância a Falhas}
+
+  \note{
+    \begin{itemize}
+      \item Abrir explicando o problema sob a ótica de redes: transportar telemetria bruta de 6 linhas industriais cria gargalo e dependência crítica da nuvem.
+      \item Destacar que a rede real no Packet Tracer (roteadores, saltos OSPF e quedas de cabo) faz parte ativa do experimento.
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}{Escopo e Evolução da Topologia}{De protótipo inicial (2 setores) para planta industrial completa}
+  \begin{columns}[T,onlytextwidth]
+    \column{.46\textwidth}
+      \cookiekicker{Objetivos Centrais}\par\vspace{.45em}
+      \begin{itemize}
+        \item Interligar \textbf{6 setores OT}, \textbf{1 Cloud} e \textbf{2 redes TI} em malha OSPF redundante.
+        \item Separar \textbf{telemetria local} (\texttt{UDP 5001}), \textbf{controle federado} (\texttt{TCP 5000}) e \textbf{observabilidade} (\texttt{HTTP 80}).
+        \item Provar resiliência a quedas de enlaces WAN e desconexão de setores.
+      \end{itemize}
+
+    \column{.50\textwidth}
+      \begin{cookiecard}[title=Evolução da Escala (3{,}7$\times$ maior)]
+        \small
+        \begin{tabularx}{\linewidth}{@{}Xrr@{}}
+          \toprule
+          \textbf{Métrica da Topologia} & \textbf{v1 (2 set.)} & \textbf{Final} \\
+          \midrule
+          Dispositivos ativos & 29 & \textbf{107} \\
+          Enlaces físicos / IoT & 25 & \textbf{95} \\
+          Roteadores / Switches & 3 / 3 & \textbf{9 / 9} \\
+          Clientes federados (\texttt{SBC-Edge}) & 2 & \textbf{6} \\
+          Sub-redes LAN \texttt{/24} & 3 & \textbf{9} \\
+          Enlaces WAN \texttt{/30} (OSPF) & 3 & \textbf{11} \\
+          \bottomrule
+        \end{tabularx}
+      \end{cookiecard}
+  \end{columns}
+
+  \note{
+    \begin{itemize}
+      \item Mostrar o salto de escala em relação à versão inicial v1\_2setores.
+      \item Reforçar que todos os números foram auditados diretamente no XML do arquivo \texttt{.pkt} oficial.
+    \end{itemize}
+  }
+\end{frame}

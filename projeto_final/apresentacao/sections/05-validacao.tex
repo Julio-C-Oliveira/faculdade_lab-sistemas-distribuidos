@@ -1,0 +1,80 @@
+\section{Auditoria, Resiliência e Demonstração}
+
+\begin{frame}{Auditoria Estática Automatizada do Arquivo \texttt{.xml}}{Verificação integral via \texttt{build\_projeto\_final.py} sobre o \texttt{.pkt} oficial}
+  \small
+  \begin{tabularx}{\textwidth}{@{}l X c@{}}
+    \toprule
+    \textbf{Verificação Estrutural} & \textbf{Evidência Extraída do XML (3{,}28 MB)} & \textbf{Status} \\
+    \midrule
+    Unicidade de hostnames & 107 dispositivos ativos (+1 PDD auxiliar = 108 nós) & \cookiecheck \\
+    Unicidade de IPs estáticos & 69 endereços IPv4 únicos (31 interfaces + 38 hosts) & \cookiecheck \\
+    Gateways e máscaras & 38 hosts estáticos coerentes com sua sub-rede \texttt{/24} & \cookiecheck \\
+    Conectividade OSPF Área 0 & 9/9 roteadores alcançáveis via 11 enlaces WAN \texttt{/30} & \cookiecheck \\
+    Pools DHCP e Wi-Fi & 7 pools (\texttt{.100+}, exclusão \texttt{.1}--\texttt{.99}), 7 APs e 14 PDAs & \cookiecheck \\
+    Integridade dos enlaces & 95/95 cabos físicos e conexões GPIO funcionais & \cookiecheck \\
+    Paridade dos scripts Python & 1 Central + 6 Edge + 6 MCU (100\% alinhados a \texttt{scripts/}) & \cookiecheck \\
+    \bottomrule
+  \end{tabularx}
+
+  \note{
+    \begin{itemize}
+      \item Reforçar que descriptografamos o \texttt{.pkt} oficial e auditamos cada dispositivo, cabo, IP, rota OSPF e script embarcado automaticamente.
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}{Tolerância a Falhas: Degradação Controlada}{Comportamento combinado da Camada 3 (OSPF) e da Aplicação (FedAvg)}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \begin{cookiecard}[title=1. Queda de 1 Enlace WAN (Corte 1)]
+        \footnotesize Cortar \texttt{Norte--Cloud}: OSPF desvia \texttt{Norte} via \texttt{Admin}/\texttt{Eng} (1 $\rightarrow$ 3 saltos); demais setores mantêm a mesma distância via ECMP.
+      \end{cookiecard}
+      \vspace{.55em}
+      \begin{cookiecard}[title=3. Queda de 1 a 3 Setores OT]
+        \footnotesize Com 4--5 ativos, o quórum fecha normalmente. Com apenas 3 ativos, entra o \texttt{TIMEOUT} ($20\text{ s}$) — zero \textit{deadlock}; ausentes viram \texttt{OFFLINE} ($>30\text{ s}$).
+      \end{cookiecard}
+
+    \column{.48\textwidth}
+      \begin{cookiecard}[title=2. Queda Dupla de Uplinks (Corte 2)]
+        \footnotesize Cortar \texttt{Norte--Cloud} e \texttt{Admin--Cloud}: toda a planta segue alcançando a Cloud pelo terceiro uplink (\texttt{Eng--Cloud}).
+      \end{cookiecard}
+      \vspace{.55em}
+      \begin{cookiecard}[title=4. Partição Total da Cloud]
+        \footnotesize Mesmo isolando os 3 uplinks da Cloud, cada \texttt{SBC-Edge} mantém seus pesos em memória e dispara a \textbf{Sirene D0} localmente acima de $70\%$.
+      \end{cookiecard}
+  \end{columns}
+
+  \note{
+    \begin{itemize}
+      \item Conectar diretamente os conceitos de Sistemas Distribuídos: tolerância a falhas parciais, ausência de deadlock via quórum+timeout e autonomia local em partição.
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}{Roteiro de Demonstração ao Vivo no Packet Tracer}{Oito cenários práticos de validação (T1--T8)}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \cookiekicker{Operação Normal \& Quórum (T1--T4)}\par\vspace{.4em}
+      \begin{itemize}
+        \item \textbf{T1 — Inicialização:} iniciar Central, Edges e MCUs; acompanhar rodadas em \texttt{http://10.0.0.10}.
+        \item \textbf{T2 — Estresse físico:} girar potenciômetros \texttt{A0}--\texttt{A3}; confirmar sirene (\texttt{D0=HIGH}) e barra vermelha.
+        \item \textbf{T3 — Queda de 1 setor:} desconectar \texttt{Router-Norte $\leftrightarrow$ Switch-Norte}; setor vira \texttt{OFFLINE} após 30 s.
+        \item \textbf{T4 — Queda de 3 setores:} rodadas passam a fechar por \texttt{TIMEOUT} (20 s).
+      \end{itemize}
+
+    \column{.48\textwidth}
+      \cookiekicker{Failover WAN, Wi-Fi \& TI$\leftrightarrow$OT (T5--T8)}\par\vspace{.4em}
+      \begin{itemize}
+        \item \textbf{T5 — Corte 1:} remover \texttt{Norte--Cloud}; OSPF reconverge sem parar as rodadas.
+        \item \textbf{T6 — Corte 2 \& Partição:} testar acesso via \texttt{Eng--Cloud} e isolamento total com sirene ativa.
+        \item \textbf{T7 — Acesso Móvel:} smartphone em \texttt{FL-SUL}/\texttt{ADMIN-WIFI} pega DHCP e abre \texttt{http://10.0.0.30}.
+        \item \textbf{T8 — TI $\leftrightarrow$ OT:} \texttt{ping} de PC Admin até \texttt{MCU-Sul} confirma alcance OSPF (e ausência de ACL).
+      \end{itemize}
+  \end{columns}
+
+  \note{
+    \begin{itemize}
+      \item Se houver tempo em sala, abrir o Packet Tracer neste momento para executar T1, T2, T5 e T7 ao vivo.
+    \end{itemize}
+  }
+\end{frame}

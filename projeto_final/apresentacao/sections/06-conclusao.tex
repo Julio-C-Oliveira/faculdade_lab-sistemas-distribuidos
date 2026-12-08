@@ -1,0 +1,62 @@
+\section{Limitações, Trabalhos Futuros e Conclusão}
+
+\begin{frame}{Análise Crítica e Evolução Planejada}{Transparência sobre limitações atuais e próximos passos de rede}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \begin{alertblock}{Limitações Técnicas Atuais}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Sem ACLs nem VLANs 802.1Q:} redes de TI têm alcance IP direto aos dispositivos OT.
+          \item \textbf{WAN homogênea (Gigabit):} atrasos vêm só de saltos, não de largura de banda desigual.
+          \item \textbf{Carga do simulador:} 13 scripts Python simultâneos no Packet Tracer.
+          \item \textbf{Histórico volátil:} guardado em RAM no \texttt{SBC-Central}; navegador sem JS.
+        \end{itemize}
+      \end{alertblock}
+
+    \column{.48\textwidth}
+      \begin{exampleblock}{Trabalhos Futuros (Rede \& Resiliência)}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Segmentação TI/OT:} VLANs 802.1Q + \texttt{SBC-Regional} (\textit{router-on-a-stick}) e ACLs filtrando \texttt{TCP 5000} e \texttt{TCP 80}.
+          \item \textbf{Enlaces WAN heterogêneos:} conexões seriais de $64\text{ kb/s}$ para induzir \textit{stragglers} reais de banda.
+          \item \textbf{Sincronização NTP:} servidor NTP corporativo para correlação de \textit{logs}.
+          \item \textbf{Agregação robusta:} mediana coordenada contra nós defeituosos/maliciosos.
+        \end{itemize}
+      \end{exampleblock}
+  \end{columns}
+
+  \note{
+    \begin{itemize}
+      \item Reconhecer honestamente as limitações mostra maturidade de engenharia de redes e já antecipa perguntas da banca/professor sobre ACLs e VLANs.
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}{Conclusão}{Síntese das entregas do Projeto Final — Equipe 08}
+  \begin{columns}[T,onlytextwidth]
+    \column{.31\textwidth}
+      \cookiekicker{Infraestrutura Robusta}\par\vspace{.45em}
+      Planta de \textbf{107 dispositivos} e \textbf{95 enlaces}, com malha \textbf{OSPFv2 Área 0}, ECMP (até 4 caminhos no Sul), 7 pools DHCP e Wi-Fi.
+
+    \column{.31\textwidth}
+      \cookiekicker{Aplicação Distribuída}\par\vspace{.45em}
+      Separação clara entre borda autônoma (\texttt{UDP 5001} + \texttt{D0}), coordenação tolerante a falhas (\texttt{TCP 5000}, quórum 4/6) e painel \texttt{HTTP 80}.
+
+    \column{.31\textwidth}
+      \cookiekicker{Auditoria Reprodutível}\par\vspace{.45em}
+      Validação automatizada 100\% fiel ao \texttt{.xml} oficial (\textbf{7/7 aprovado}), relatório LaTeX de 23 páginas e pacote \texttt{.zip} padronizado.
+  \end{columns}
+
+  \vfill
+  \cookiebadge{107 dispositivos} \hspace{.3em}
+  \cookiebadge{9 roteadores OSPF} \hspace{.3em}
+  \cookiebadge{ECMP + Failover} \hspace{.3em}
+  \cookiebadge{FedAvg Quórum 4/6} \hspace{.3em}
+  \cookiebadge{Packet Tracer 9.0.1}
+
+  \note{
+    \begin{itemize}
+      \item Encerrar resumindo os 3 grandes pilares e abrir para perguntas e demonstração no Packet Tracer.
+    \end{itemize}
+  }
+\end{frame}

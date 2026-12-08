@@ -1,0 +1,109 @@
+\section{Malha OSPFv2, ECMP e Resiliência WAN}
+
+\begin{frame}{Malha WAN OSPFv2 (Área 0) em Camadas}{Construção progressiva da topologia e comportamento sob falhas de enlace}
+  \begin{wide}
+    \centering
+    \resizebox{.96\linewidth}{!}{%
+    \begin{tikzpicture}[
+      font=\sffamily\footnotesize,
+      wan/.style={very thick, color=ufpaBlue!85!black},
+      wlbl/.style={font=\ttfamily\tiny, fill=cookiePaper, inner sep=1.2pt, text=ufpaBlue!85!black}
+    ]
+      % Camada 1: Anel dos 6 setores OT
+      \begin{scope}[muted on=<3>]
+        \node[ospf rbox=magenta]        (oeste)    at (0, 4.3)   {\textbf{Router-Oeste}\\\texttt{.40.0/24} · 2 s.};
+        \node[ospf rbox=blue]           (norte)    at (5.8, 4.3) {\textbf{Router-Norte}\\\texttt{.10.0/24} · 1 s.};
+        \node[ospf rbox=cyan]           (nordeste) at (11.6, 4.3){\textbf{Router-Nordeste}\\\texttt{.50.0/24} · 2 s.};
+        \node[ospf rbox=lime!75!black]  (sudoeste) at (0, 0)     {\textbf{Router-Sudoeste}\\\texttt{.60.0/24} · 3 s.};
+        \node[ospf rbox=green!70!black] (sul)      at (5.8, 0)   {\textbf{Router-Sul}\\\texttt{.20.0/24} · \textbf{4 s.}};
+        \node[ospf rbox=orange!90!red]  (leste)    at (11.6, 0)  {\textbf{Router-Leste}\\\texttt{.30.0/24} · 3 s.};
+
+        \draw[wan] (oeste) -- node[wlbl] {.0/30} (norte);
+        \draw[wan] (norte) -- node[wlbl] {.4/30} (nordeste);
+        \draw[wan] (oeste) -- node[wlbl] {.16/30} (sudoeste);
+        \draw[wan] (nordeste) -- node[wlbl] {.20/30} (leste);
+        \draw[wan] (sudoeste) -- node[wlbl] {.8/30} (sul);
+        \draw[wan] (sul) -- node[wlbl] {.12/30} (leste);
+      \end{scope}
+
+      % Camada 2: Núcleo Cloud + TI
+      \begin{scope}[visible on=<2->]
+        \node[ospf rbox=gray]   (admin) at (2.1, 2.15) {\textbf{Router-Admin}\\\texttt{.100.0/24} · 1 s.};
+        \node[ospf rbox=orange] (cloud) at (5.8, 2.15) {\textbf{Router-Cloud}\\\texttt{10.0.0.0/24}};
+        \node[ospf rbox=teal]   (eng)   at (9.5, 2.15) {\textbf{Router-Eng}\\\texttt{.110.0/24} · 1 s.};
+
+        \draw[wan, alt=<3>{color=cookieAlert, dashed, line width=2pt}{}] (norte) -- node[wlbl] {.24/30} (cloud);
+        \draw[wan, alt=<3>{color=cookieAlert, dashed, line width=2pt}{}] (admin) -- node[wlbl] {.28/30} (cloud);
+        \draw[wan, alt=<3>{color=cookieExample, line width=2.4pt}{}] (cloud) -- node[wlbl] {.32/30} (eng);
+        \draw[wan] (oeste) -- node[wlbl] {.36/30} (admin);
+        \draw[wan, alt=<3>{color=cookieExample, line width=2.4pt}{}] (nordeste) -- node[wlbl] {.40/30} (eng);
+
+        \draw[dashed, cookieMuted, thick] (cloud.south) -- node[fill=cookiePaper, font=\sffamily\tiny, text=cookieMuted] {Sem enlace direto (straggler topológico)} (sul.north);
+      \end{scope}
+    \end{tikzpicture}}
+
+    \par\vspace{.35em}
+    \only<1>{\small \textbf{Camada 1 — Anel OT:} 6 roteadores em anel GigabitEthernet (\texttt{area 0}, custo 1 por salto, LANs em \texttt{passive-interface}).}
+    \only<2>{\small \textbf{Camada 2 — Núcleo Cloud e TI:} 3 uplinks para a Cloud (\texttt{Norte}, \texttt{Admin}, \texttt{Eng}); \textbf{Sul fica a 4 saltos} sem enlace direto.}
+    \only<3>{\small \textbf{Camada 3 — Failover Duplo:} mesmo cortando \textcolor{cookieAlert}{\texttt{Norte--Cloud}} e \textcolor{cookieAlert}{\texttt{Admin--Cloud}}, toda a planta mantém acesso via \textcolor{cookieExample}{\texttt{Eng--Cloud}}.}
+  \end{wide}
+
+  \begin{cookiemodal}<3>[Resiliência da Malha OSPF]
+    \raggedright\footnotesize
+    A conectividade da Cloud exige o corte simultâneo dos \textbf{3 uplinks} (\texttt{Norte}, \texttt{Admin} e \texttt{Eng}) para sofrer partição total.
+  \end{cookiemodal}
+
+  \note{
+    \begin{itemize}
+      \item Clique 1: explicar o anel dos 6 setores e a escolha de \texttt{passive-interface Gi0/0} em todos os roteadores.
+      \item Clique 2: mostrar a assimetria intencional do Setor Sul (sem link direto para a Cloud).
+      \item Clique 3: mostrar o failover de Corte 1 e Corte 2 no OSPF.
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}{Assimetria de Saltos, ECMP e Failover}{Cálculo Dijkstra sobre o XML até a Cloud (\texttt{10.0.0.0/24})}
+  \begin{columns}[T,onlytextwidth]
+    \column{.63\textwidth}
+      \scriptsize
+      \begin{tabularx}{\linewidth}{@{}l c c c X c c@{}}
+        \toprule
+        \textbf{Origem} & \textbf{Saltos} & \textbf{Custo} & \textbf{ECMP} & \textbf{Próximo(s) Salto(s)} & \textbf{C1*} & \textbf{C2**} \\
+        \midrule
+        Norte     & 1 & 2 & 1 & Cloud & 3 s. & 3 s. \\
+        Oeste     & 2 & 3 & 2 & Norte, Admin & 2 s. & 4 s. \\
+        Nordeste  & 2 & 3 & 2 & Norte, Eng & 2 s. & 2 s. \\
+        Sudoeste  & 3 & 4 & 2 & Oeste & 3 s. & 5 s. \\
+        Leste     & 3 & 4 & 2 & Nordeste & 3 s. & 3 s. \\
+        \textbf{Sul} & \textbf{4} & \textbf{5} & \textbf{4} & \textbf{Sudoeste, Leste} & \textbf{4 s.} & \textbf{4 s.} \\
+        Admin     & 1 & 2 & 1 & Cloud & 1 s. & 5 s. \\
+        Eng       & 1 & 2 & 1 & Cloud & 1 s. & 1 s. \\
+        \bottomrule
+      \end{tabularx}
+      \par\vspace{.35em}
+      \scriptsize\textcolor{cookieMuted}{*C1: queda de \texttt{Norte--Cloud}. \quad **C2: queda simultânea de \texttt{Norte--Cloud} e \texttt{Admin--Cloud}.}
+
+    \column{.34\textwidth}
+      \begin{exampleblock}{Destaque: ECMP Natural}
+        \footnotesize
+        Como todos os enlaces WAN são \texttt{GigabitEthernet} (custo OSPF 1), o \textbf{Router-Sul} dispõe de \textbf{4 caminhos mínimos de igual custo} até a Cloud \parencite{rfc2328}.
+      \end{exampleblock}
+      \vspace{.35em}
+      \begin{block}{Impacto no Sistema}
+        \footnotesize
+        Os setores mais distantes (\textbf{Sul}, \textbf{Leste}, \textbf{Sudoeste}) atravessam mais saltos WAN, simulando \textit{stragglers} topológicos nas rodadas.
+      \end{block}
+  \end{columns}
+
+  \note{
+    \begin{itemize}
+      \item Chamar atenção para a linha do Sul: 4 saltos, custo 5 e 4 caminhos ECMP.
+      \item Notar que sob Corte 1, Oeste, Nordeste, Sudoeste, Leste e Sul nem aumentam a distância mínima porque os caminhos ECMP absorvem a falha.
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}[standout,noframenumbering]
+  A rede real faz parte do experimento:\\[0.35em]
+  {\large saltos OSPF, ECMP e falhas de enlace definem quem fecha cada rodada.}
+\end{frame}

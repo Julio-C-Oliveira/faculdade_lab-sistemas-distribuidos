@@ -1,0 +1,151 @@
+% =============================================================================
+% Cookie Beamer Color Theme (theme/colortheme.sty)
+% =============================================================================
+% Controle centralizado da paleta, modos claro/escuro e cores dos blocos.
+% Carregado automaticamente por beamerthemecookie.sty via \RequirePackage{theme/colortheme}.
+% =============================================================================
+\ProvidesPackage{theme/colortheme}[2026/12/02 Cookie Beamer color theme]
+
+\mode<presentation>
+
+\providecommand{\cookie@accent}{cookieAccentDefault}
+\providecommand{\cookie@background}{light}
+\providecommand{\cookie@blockstyle}{fill}
+\providecommand{\cookie@numberrailcolor}{muted}
+
+% -----------------------------------------------------------------------------
+% Paleta base
+% -----------------------------------------------------------------------------
+\definecolor{cookieInk}{HTML}{20242E}
+\definecolor{cookiePaper}{HTML}{FBFAF7}
+\definecolor{cookieAccentDefault}{HTML}{2D68F0}
+\definecolor{cookieMuted}{HTML}{717784}
+\definecolor{cookieLine}{HTML}{DADDE4}
+\definecolor{cookieSoft}{HTML}{F0F2F6}
+\definecolor{cookieAlert}{HTML}{CF3F4F}
+\definecolor{cookieExample}{HTML}{27845F}
+\definecolor{cookieWarm}{HTML}{F2A900}
+\definecolor{cookieTheorem}{HTML}{6757C8}
+\colorlet{cookieAccent}{cookieAccentDefault}
+\colorlet{cookieAlgorithmKeyword}{cookieInk}
+\colorlet{cookieAlgorithmComment}{cookieMuted}
+\colorlet{cookieAlgorithmNumber}{cookieMuted}
+
+% -----------------------------------------------------------------------------
+% Cores dos elementos Beamer (modos light/dark e blocos fill/transparent)
+% -----------------------------------------------------------------------------
+\newcommand{\cookie@applycolors}{%
+  \colorlet{cookieAccent}{\cookie@accent}%
+  \ifdefstring{\cookie@background}{dark}{%
+    \setbeamercolor{normal text}{fg=cookiePaper,bg=cookieInk}%
+    \setbeamercolor{background canvas}{bg=cookieInk}%
+    \setbeamercolor{structure}{fg=cookiePaper}%
+    \setbeamercolor{frametitle}{fg=cookiePaper,bg=cookieInk}%
+    \setbeamercolor{framesubtitle}{fg=cookiePaper!70!cookieInk,bg=cookieInk}%
+    \setbeamercolor{footline}{fg=cookiePaper!78!cookieInk,bg=cookieInk!88!black}%
+    \setbeamercolor{footline right}{fg=white,bg=cookieAccent}%
+    \setbeamercolor{title}{fg=cookiePaper}%
+    \setbeamercolor{subtitle}{fg=cookiePaper!72!cookieInk}%
+    \setbeamercolor{author}{fg=cookiePaper}%
+    \setbeamercolor{date}{fg=cookiePaper!70!cookieInk}%
+    \setbeamercolor{institute}{fg=cookiePaper!70!cookieInk}%
+    \setbeamercolor{section title}{fg=cookiePaper}%
+    \setbeamercolor{subsection title}{fg=cookiePaper}%
+    \setbeamercolor{bibliography entry author}{fg=cookiePaper}%
+    \setbeamercolor{bibliography entry title}{fg=cookiePaper}%
+    \setbeamercolor{bibliography entry location}{fg=cookiePaper!70!cookieInk}%
+    \setbeamercolor{bibliography entry note}{fg=cookiePaper!70!cookieInk}%
+  }{%
+    \setbeamercolor{normal text}{fg=cookieInk,bg=cookiePaper}%
+    \setbeamercolor{background canvas}{bg=cookiePaper}%
+    \setbeamercolor{structure}{fg=cookieInk}%
+    \setbeamercolor{frametitle}{fg=cookieInk,bg=cookiePaper}%
+    \setbeamercolor{framesubtitle}{fg=cookieMuted,bg=cookiePaper}%
+    \setbeamercolor{footline}{fg=cookieMuted,bg=cookieSoft}%
+    \setbeamercolor{footline right}{fg=white,bg=cookieAccent}%
+    \setbeamercolor{title}{fg=cookieInk}%
+    \setbeamercolor{subtitle}{fg=cookieMuted}%
+    \setbeamercolor{author}{fg=cookieInk}%
+    \setbeamercolor{date}{fg=cookieMuted}%
+    \setbeamercolor{institute}{fg=cookieMuted}%
+    \setbeamercolor{section title}{fg=cookieInk}%
+    \setbeamercolor{subsection title}{fg=cookieInk}%
+    \setbeamercolor{bibliography entry author}{fg=cookieInk}%
+    \setbeamercolor{bibliography entry title}{fg=cookieInk}%
+    \setbeamercolor{bibliography entry location}{fg=cookieMuted}%
+    \setbeamercolor{bibliography entry note}{fg=cookieMuted}%
+  }%
+  \setbeamercolor{alerted text}{fg=cookieAccent}%
+  \setbeamercolor{example text}{fg=cookieExample}%
+  \setbeamercolor{progress bar}{fg=cookieAccent,bg=cookieLine}%
+  \setbeamercolor{page number in head/foot}{fg=white,bg=cookieAccent}%
+  \setbeamercolor{caption name}{fg=cookieAccent}%
+
+  \ifdefstring{\cookie@blockstyle}{transparent}{%
+    \setbeamercolor{block title}{fg=cookieAccent,bg=}%
+    \setbeamercolor{block body}{fg=,bg=}%
+    \setbeamercolor{block title alerted}{fg=cookieAlert,bg=}%
+    \setbeamercolor{block body alerted}{fg=,bg=}%
+    \setbeamercolor{block title example}{fg=cookieExample,bg=}%
+    \setbeamercolor{block body example}{fg=,bg=}%
+  }{%
+    \setbeamercolor{block title}{fg=cookieInk,bg=cookieAccent!16}%
+    \setbeamercolor{block body}{fg=cookieInk,bg=cookieAccent!5}%
+    \setbeamercolor{block title alerted}{fg=cookieInk,bg=cookieAlert!18}%
+    \setbeamercolor{block body alerted}{fg=cookieInk,bg=cookieAlert!6}%
+    \setbeamercolor{block title example}{fg=cookieInk,bg=cookieExample!18}%
+    \setbeamercolor{block body example}{fg=cookieInk,bg=cookieExample!6}%
+  }%
+}
+\cookie@applycolors
+
+% -----------------------------------------------------------------------------
+% Helpers de cor para cabeçalho, rodapé e blocos matemáticos
+% -----------------------------------------------------------------------------
+\newcommand{\cookie@railsectioncolor}{%
+  \ifdefstring{\cookie@background}{dark}{%
+    \ifdefstring{\cookie@numberrailcolor}{accent}{\color{cookieAccent!88!cookiePaper}}{\color{cookieAccent!70!cookiePaper}}%
+  }{%
+    \ifdefstring{\cookie@numberrailcolor}{accent}{\color{cookieAccent}}{\color{cookieAccent!78!cookieInk}}%
+  }%
+}
+\newcommand{\cookie@railsubsectioncolor}{%
+  \ifdefstring{\cookie@background}{dark}{\color{cookiePaper!45!cookieInk}}{\color{cookieMuted}}%
+}
+\newcommand{\cookie@frametitledivider}{%
+  {\color{cookieLine}\rule{\paperwidth}{.35pt}}%
+}
+\newcommand{\cookie@footersection}[1]{%
+  \textcolor{cookieMuted}{#1}%
+}
+
+\newcommand{\cookie@definitionblockcolors}{%
+  \ifdefstring{\cookie@blockstyle}{transparent}{%
+    \setbeamercolor{block title}{fg=cookieAccent,bg=}%
+    \setbeamercolor{block body}{fg=cookieInk,bg=}%
+  }{%
+    \setbeamercolor{block title}{fg=cookieInk,bg=cookieAccent!18}%
+    \setbeamercolor{block body}{fg=cookieInk,bg=cookieAccent!5}%
+  }%
+}
+\newcommand{\cookie@theoremblockcolors}{%
+  \ifdefstring{\cookie@blockstyle}{transparent}{%
+    \setbeamercolor{block title}{fg=cookieTheorem,bg=}%
+    \setbeamercolor{block body}{fg=cookieInk,bg=}%
+  }{%
+    \setbeamercolor{block title}{fg=cookieInk,bg=cookieTheorem!20!cookiePaper}%
+    \setbeamercolor{block body}{fg=cookieInk,bg=cookieTheorem!6!cookiePaper}%
+  }%
+}
+\newcommand{\cookie@proofblockcolors}{%
+  \ifdefstring{\cookie@blockstyle}{transparent}{%
+    \setbeamercolor{block title}{fg=cookieMuted,bg=}%
+    \setbeamercolor{block body}{fg=cookieInk,bg=}%
+  }{%
+    \setbeamercolor{block title}{fg=cookieInk,bg=cookieLine!68!cookiePaper}%
+    \setbeamercolor{block body}{fg=cookieInk,bg=cookieSoft!55!cookiePaper}%
+  }%
+}
+
+\mode<all>
+\endinput

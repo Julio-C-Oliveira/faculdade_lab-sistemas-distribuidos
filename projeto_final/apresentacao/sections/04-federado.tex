@@ -1,0 +1,166 @@
+\section{Sistema Distribuído de Aprendizado Federado}
+
+\begin{frame}{Aprendizado Federado e Domínio Industrial}{Três zonas monitoradas em cada setor com estresse interativo}
+  \begin{columns}[c,onlytextwidth]
+    \column{.46\textwidth}
+      \cookiekicker{Ideia Central (FedAvg)}\par\vspace{.4em}
+      \begin{itemize}
+        \item Cada \texttt{SBC-Edge} processa as leituras do seu setor e atualiza um modelo compacto (\textbf{55 pesos}).
+        \item Somente os pesos sobem ao \texttt{SBC-Central}, que calcula a média ponderada e devolve o modelo global \parencite{mcmahan2017fedavg}.
+        \item \textbf{Potenciômetros \texttt{A0}--\texttt{A3}:} botões manuais que somam até $+40$ em temp., vib., pressão e corrente para testar alertas ao vivo.
+      \end{itemize}
+
+    \column{.50\textwidth}
+      \begin{columns}[T,onlytextwidth]
+        \column{.32\textwidth}
+          \centering
+          \includegraphics[height=1.95cm]{assets/fornalha.png}\par
+          \scriptsize\textbf{Fornalha}\\\textcolor{cookieMuted}{Temp. alta}
+        \column{.32\textwidth}
+          \centering
+          \includegraphics[height=1.95cm]{assets/prensa.png}\par
+          \scriptsize\textbf{Prensa}\\\textcolor{cookieMuted}{Vib./Press. altas}
+        \column{.32\textwidth}
+          \centering
+          \includegraphics[height=1.95cm]{assets/resfriamento.png}\par
+          \scriptsize\textbf{Resfriamento}\\\textcolor{cookieMuted}{Temp./Corr. baixas}
+      \end{columns}
+      \vspace{.55em}
+      \begin{cookiecard}[title=Telemetria Local (MCU · 1 Hz)]
+        \scriptsize
+        Leituras sintéticas em rodízio nas 3 zonas (cada zona a cada 3 s), com injeção periódica de anomalias ($\approx 20\%$) + estresse manual dos potenciômetros.
+      \end{cookiecard}
+  \end{columns}
+
+  \note{
+    \begin{itemize}
+      \item Manter a explicação de ML bem enxuta e conceitual: o foco é como a arquitetura distribuída usa a rede.
+      \item Mostrar que os potenciômetros permitem interação ao vivo na apresentação sem depender de sorteio aleatório.
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}{Fluxo de Comunicação Ponta a Ponta}{Três planos de rede cooperando em cada rodada federada}
+  \begin{wide}
+    \centering
+    \resizebox{.98\linewidth}{!}{%
+    \begin{tikzpicture}[
+      font=\sffamily\footnotesize,
+      albl/.style={font=\sffamily\scriptsize, align=center, fill=cookiePaper, inner sep=1.5pt}
+    ]
+      \begin{scope}[muted on=<2-3>]
+        \node[fed stage=cyan]           (s1) at (0, 0)    {\textbf{1. MCU (Setor)}\\[4pt]4 sensores · 3 zonas\\1 leitura/s (rodízio)\\Potenciômetros A0--A3};
+        \node[fed stage=cookieExample]  (s2) at (5.3, 0)  {\textbf{2. SBC-Edge (.2)}\\[4pt]Inferência imediata\\\textbf{Sirene D0} ($>70\%$)\\Atualiza 55 pesos};
+        \draw[fed arr=cookieExample] (s1.east) -- node[albl, above=3pt] {\textbf{UDP 5001}\\(LAN local)} (s2.west);
+      \end{scope}
+
+      \begin{scope}[muted on={<1,3>}]
+        \node[fed stage=ufpaBlue]       (s3) at (11.2, 0) {\textbf{3. SBC-Central (.10)}\\[4pt]\textbf{QUORUM 4/6}\\ou \textbf{TIMEOUT 20 s}\\Média ponderada\\OFFLINE $>30$ s};
+        \draw[fed arr=ufpaBlue] ([yshift=12pt]s2.east) -- node[albl, above=3pt] {\textbf{TCP 5000 (OSPF)}\\\texttt{UPDATE} (55 pesos, $n_k$)} ([yshift=12pt]s3.west);
+        \draw[fed arr=cookieInk!70] ([yshift=-14pt]s3.west) -- node[albl, below=3pt] {\texttt{GLOBAL} (rodada $r{+}1$)\\reenvio a cada 3 s} ([yshift=-14pt]s2.east);
+      \end{scope}
+
+      \begin{scope}[muted on=<1-2>]
+        \node[fed stage=cookieWarm!85!black] (s4) at (16.5, 0) {\textbf{4. Observabilidade}\\[4pt]Painel HTTP (:80)\\HTML puro (sem JS)\\\texttt{meta refresh} 3 s\\Server-Web \texttt{iframe}};
+        \draw[fed arr=cookieWarm!85!black] (s3.east) -- node[albl, above=3pt] {\textbf{HTTP 80}\\LAN / WAN} (s4.west);
+      \end{scope}
+    \end{tikzpicture}}
+
+    \par\vspace{.65em}
+    \begin{onlyenv}<1>
+      \begin{exampleblock}{Plano 1 — Borda OT (\texttt{UDP 5001} + GPIO \texttt{D0})}
+        \footnotesize Comunicação restrita à LAN \texttt{/24}: resposta física na sirene sem depender da Cloud ou da WAN.
+      \end{exampleblock}
+    \end{onlyenv}
+    \begin{onlyenv}<2>
+      \begin{block}{Plano 2 — Coordenação Federada (\texttt{TCP 5000} sobre OSPF)}
+        \footnotesize Agregação ponderada $w^{(r+1)} = \frac{\sum_{k \in \mathcal{S}_r} n_k w_k^{(r)}}{\sum_{k \in \mathcal{S}_r} n_k}$ com quórum $4/6$ ou \textit{timeout} de $20\text{ s}$ — descarta pacotes de rodadas antigas e ressincroniza clientes atrasados.
+      \end{block}
+    \end{onlyenv}
+    \begin{onlyenv}<3>
+      \begin{cookiecard}[title={Plano 3 — Observabilidade (HTTP 80)}]
+        \footnotesize Como o navegador do Packet Tracer não executa JavaScript nem SVG, o painel renderiza gráficos de barra em HTML puro (\texttt{bgcolor}) com atualização automática a cada $3\text{ s}$.
+      \end{cookiecard}
+    \end{onlyenv}
+  \end{wide}
+
+  \note{
+    \begin{itemize}
+      \item Clique 1: enfatizar autonomia na borda via UDP 5001 e pino digital D0.
+      \item Clique 2: enfatizar protocolo textual em TCP 5000, quórum 4/6, timeout 20 s e reenvio a cada 3 s.
+      \item Clique 3: explicar a solução elegante em HTML puro para contornar a ausência de JS no navegador do Packet Tracer.
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}{Matriz de Fluxos, Protocolos e Portas de Rede}{Visão consolidada do tráfego na planta industrial}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{@{}l l l c X@{}}
+    \toprule
+    \textbf{Fluxo / Serviço} & \textbf{Origem $\rightarrow$ Destino} & \textbf{Proto / Porta} & \textbf{Escopo} & \textbf{Comportamento e Resiliência} \\
+    \midrule
+    Roteamento & 9 Roteadores entre si & OSPF (IP 89) & WAN \texttt{/30} & Convergência Área 0 e ECMP (LANs \textit{passive}) \\
+    Endereçamento & 14 PDAs $\rightarrow$ 7 Roteadores & DHCP (UDP 67/68) & LAN \texttt{/24} & Pool dinâmico \texttt{.100+} (reserva \texttt{.1}--\texttt{.99}) \\
+    Telemetria OT & \texttt{MCU-X} $\rightarrow$ \texttt{SBC-Edge-X} & UDP 5001 & LAN \texttt{/24} & 1 leitura/s; sirene \texttt{D0} autônoma (sem WAN) \\
+    Controle FL & \texttt{SBC-Edge} $\leftrightarrow$ \texttt{SBC-Central} & TCP 5000 & WAN OSPF & \texttt{UPDATE}/\texttt{GLOBAL}; reenvio 3 s; quórum 4/6 ou 20 s \\
+    Painel ao Vivo & IHMs, PCs, PDAs $\rightarrow$ \texttt{10.0.0.10} & HTTP (TCP 80) & LAN/WAN & HTML puro sem JS; recarga automática a cada 3 s \\
+    Portal / TI & Hosts $\rightarrow$ \texttt{.0.30}, \texttt{.100.10}, \texttt{.110.10} & HTTP (TCP 80) & LAN/WAN & Vitrine com \texttt{iframe} + intranets ilustrativas TI \\
+    \bottomrule
+  \end{tabularx}
+
+  \vfill
+  \cookiebadge{IP proto 89} \hspace{.3em}
+  \cookiebadge{UDP 67/68} \hspace{.3em}
+  \cookiebadge{UDP 5001} \hspace{.3em}
+  \cookiebadge{TCP 5000} \hspace{.3em}
+  \cookiebadge{TCP 80}
+
+  \note{
+    \begin{itemize}
+      \item Este slide resume toda a disciplina de redes aplicada ao projeto: camada de rede (OSPF), configuração dinâmica (DHCP), transporte não-orientado a conexão (UDP) para telemetria local e orientado a conexão (TCP) para controle federado e HTTP.
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}[fragile]{Comunicação em Sockets e Controle de Quórum}{Trechos reais dos scripts embarcados no Packet Tracer}
+  \begin{columns}[T,onlytextwidth]
+    \column{.51\textwidth}
+      \begin{cookiecode}[title={SBC-Edge: UDP 5001 e Reconexão TCP 5000},top=4pt,bottom=4pt]{Python}
+udp = UDPSocket()
+udp.onReceive(on_telemetria)
+udp.begin(5001)
+cliente = TCPClient()
+cliente.onReceive(on_global)
+
+def enviar(msg):
+    if not cliente.connected():
+        cliente.connect("10.0.0.10", 5000)
+    if cliente.connected():
+        cliente.send(msg)
+      \end{cookiecode}
+
+    \column{.46\textwidth}
+      \begin{cookiecode}[title={SBC-Central: Quórum 4/6 ou Timeout 20 s},top=4pt,bottom=4pt]{Python}
+def verificar_fechamento():
+    if len(updates) == 0:
+        return
+    atingiu_q = len(updates) >= QUORUM
+    expirou = (time() - inicio_rodada) > 20
+    if atingiu_q or expirou:
+        fechar_rodada()
+      \end{cookiecode}
+      \vspace{.25em}
+      \begin{block}{Protocolo Textual (Linha Única)}
+        \scriptsize
+        \texttt{UPDATE;setor;rodada;n;pesos;...}\\
+        \texttt{GLOBAL;rodada;pesos}
+      \end{block}
+  \end{columns}
+
+  \note{
+    \begin{itemize}
+      \item Destacar o porquê do protocolo textual simples: o Python embarcado do Packet Tracer não possui bibliotecas externas pesadas.
+      \item Mostrar a reconexão automática no \texttt{enviar()} que garante recuperação transparente após reconvergência OSPF.
+    \end{itemize}
+  }
+\end{frame}

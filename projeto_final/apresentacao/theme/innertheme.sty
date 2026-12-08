@@ -1,0 +1,664 @@
+% =============================================================================
+% Cookie Beamer Inner Theme (theme/innertheme.sty)
+% =============================================================================
+% Metadados, registro multi-autor, listas, blocos, capa, agenda (TOC),
+% divisórias de seção/subseção, frames standout/plain e encerramento.
+% Carregado automaticamente por beamerthemecookie.sty via \RequirePackage{theme/innertheme}.
+% =============================================================================
+\ProvidesPackage{theme/innertheme}[2026/12/02 Cookie Beamer inner theme]
+
+\mode<presentation>
+
+% -----------------------------------------------------------------------------
+% Metadados (todos opcionais e seguros quando vazios)
+% -----------------------------------------------------------------------------
+\newcommand{\insertcookieemail}{}
+\newcommand{\insertcookielocation}{}
+\newcommand{\insertcookieuni}{}
+\newcommand{\insertcookietagline}{}
+\newcommand{\insertcookiebackground}{}
+\newcommand{\insertcookiebackgroundimage}{}
+\newcommand{\insertcookieclosingtitle}{Thank you}
+\newcommand{\insertcookieclosingtext}{Questions?}
+\newcommand{\insertcookieclosingqr}{}
+\newcommand{\insertcookieclosingqrlabel}{Scan for the slides}
+
+\newcommand{\cookieemail}[1]{\gdef\insertcookieemail{#1}}
+\newcommand{\cookielocation}[1]{\gdef\insertcookielocation{#1}}
+\newcommand{\cookieuni}[1]{\gdef\insertcookieuni{#1}}
+\newcommand{\cookietagline}[1]{\gdef\insertcookietagline{#1}}
+\newcommand{\cookietitleimage}[1]{\gdef\insertcookiebackground{#1}}
+\newcommand{\cookiebackgroundimage}[1]{\gdef\insertcookiebackgroundimage{#1}}
+\newcommand{\cookieclearbackgroundimage}{\gdef\insertcookiebackgroundimage{}}
+\newcommand{\cookieclosingtitle}[1]{\gdef\insertcookieclosingtitle{#1}}
+\newcommand{\cookieclosingtext}[1]{\gdef\insertcookieclosingtext{#1}}
+\newcommand{\cookieclosingqr}[1]{\gdef\insertcookieclosingqr{#1}}
+\newcommand{\cookieclosingqrlabel}[1]{\gdef\insertcookieclosingqrlabel{#1}}
+
+% -----------------------------------------------------------------------------
+% Registro e renderização multi-autor
+%   \cookieaddauthor[Nome Curto]{Nome Completo}{email}{instituição}
+%   \cookieshortauthor{Texto curto manual para o rodapé}
+%   \cookieclearauthors
+% -----------------------------------------------------------------------------
+\newcount\cookie@authorcount
+\cookie@authorcount=0
+\newcommand{\insertcookieshortauthor}{}
+\newcommand{\cookieshortauthor}[1]{\gdef\insertcookieshortauthor{#1}}
+\newcommand{\cookie@allauthornames}{}
+\newcommand{\cookie@firstshort}{}
+\newcommand{\cookie@secondshort}{}
+
+\newcommand{\cookieclearauthors}{%
+  \global\cookie@authorcount=0\relax
+  \gdef\insertcookieshortauthor{}%
+  \gdef\cookie@allauthornames{}%
+  \gdef\cookie@firstshort{}%
+  \gdef\cookie@secondshort{}%
+}
+
+\newcommand{\cookie@autoshortauthor}{%
+  \ifnum\cookie@authorcount=1\relax
+    \cookie@firstshort
+  \else\ifnum\cookie@authorcount=2\relax
+    \cookie@firstshort\ \&\ \cookie@secondshort
+  \else\ifnum\cookie@authorcount>2\relax
+    \cookie@firstshort\ et al.%
+  \fi\fi\fi
+}
+
+\newcommand{\cookie@footlineauthor}{%
+  \ifdefempty{\insertcookieshortauthor}{%
+    \ifnum\cookie@authorcount>0\relax
+      \cookie@autoshortauthor
+    \else
+      \insertshortauthor
+    \fi
+  }{%
+    \insertcookieshortauthor
+  }%
+}
+
+\newcommand{\cookieaddauthor}[4][]{%
+  \global\advance\cookie@authorcount by 1\relax
+  \edef\cookie@idx{\number\cookie@authorcount}%
+  \ifblank{#1}{%
+    \csgdef{cookie@author@short@\cookie@idx}{#2}%
+    \ifnum\cookie@authorcount=1\relax\gdef\cookie@firstshort{#2}\fi
+    \ifnum\cookie@authorcount=2\relax\gdef\cookie@secondshort{#2}\fi
+  }{%
+    \csgdef{cookie@author@short@\cookie@idx}{#1}%
+    \ifnum\cookie@authorcount=1\relax\gdef\cookie@firstshort{#1}\fi
+    \ifnum\cookie@authorcount=2\relax\gdef\cookie@secondshort{#1}\fi
+  }%
+  \csgdef{cookie@author@name@\cookie@idx}{#2}%
+  \csgdef{cookie@author@email@\cookie@idx}{#3}%
+  \csgdef{cookie@author@inst@\cookie@idx}{#4}%
+  \ifnum\cookie@authorcount=1\relax
+    \gdef\cookie@allauthornames{#2}%
+  \else
+    \gappto\cookie@allauthornames{, #2}%
+  \fi
+  \author[\cookie@footlineauthor]{\cookie@allauthornames}%
+}
+
+\newcommand{\cookie@mailto}[1]{\href{mailto:#1}{#1}}
+\newcommand{\cookie@mailto@light}[1]{\href{mailto:#1}{\color{white!92!cookieAccent}#1}}
+
+\newcommand{\cookie@titleauthorcard}[4]{%
+  \raggedright
+  {\usebeamercolor[fg]{author}\usebeamerfont{#2}\csuse{cookie@author@name@#1}\par}%
+  \ifcsvoid{cookie@author@email@#1}{}{%
+    \vspace{.12em}%
+    {\usebeamercolor[fg]{author}\usebeamerfont{#3}%
+      \letcs\cookie@tmp@email{cookie@author@email@#1}%
+      \expandafter\cookie@mailto\expandafter{\cookie@tmp@email}\par}%
+  }%
+  \ifcsvoid{cookie@author@inst@#1}{}{%
+    \vspace{.14em}%
+    {\usebeamercolor[fg]{institute}\usebeamerfont{#4}\csuse{cookie@author@inst@#1}\par}%
+  }%
+}
+
+\newcommand{\cookie@titleauthorgrid@step}[1]{%
+  \ifnum#1>\cookie@authorcount\relax\else
+    \ifodd#1\relax
+      \ifnum#1>1\relax\par\vspace{\cookie@ta@rowgap}\fi
+      \noindent
+    \else
+      \hfill
+    \fi
+    \begin{minipage}[t]{.485\linewidth}
+      \cookie@titleauthorcard{#1}{\cookie@ta@namefont}{\cookie@ta@emailfont}{\cookie@ta@instfont}%
+    \end{minipage}%
+    \expandafter\cookie@titleauthorgrid@step\expandafter{\the\numexpr#1+1\relax}%
+  \fi
+}
+
+\newcommand{\cookie@rendertitleauthors}{%
+  \ifnum\cookie@authorcount=1\relax
+    \begin{minipage}[t]{.53\paperwidth}
+      \cookie@titleauthorcard{1}{cookie title author 1 name}{cookie title author 1 email}{cookie title author 1 institute}%
+    \end{minipage}\par
+  \else
+    \ifnum\cookie@authorcount>4\relax
+      \def\cookie@ta@namefont{cookie title author 5 name}%
+      \def\cookie@ta@emailfont{cookie title author 5 email}%
+      \def\cookie@ta@instfont{cookie title author 5 institute}%
+      \def\cookie@ta@rowgap{.48em}%
+    \else\ifnum\cookie@authorcount>2\relax
+      \def\cookie@ta@namefont{cookie title author 4 name}%
+      \def\cookie@ta@emailfont{cookie title author 4 email}%
+      \def\cookie@ta@instfont{cookie title author 4 institute}%
+      \def\cookie@ta@rowgap{.68em}%
+    \else
+      \def\cookie@ta@namefont{cookie title author 2 name}%
+      \def\cookie@ta@emailfont{cookie title author 2 email}%
+      \def\cookie@ta@instfont{cookie title author 2 institute}%
+      \def\cookie@ta@rowgap{.80em}%
+    \fi\fi
+    \begin{minipage}[t]{.53\paperwidth}
+      \cookie@titleauthorgrid@step{1}%
+      \par
+    \end{minipage}\par
+  \fi
+}
+
+\newcommand{\cookie@closingauthorcard}[4]{%
+  \raggedright
+  {\color{white}\usebeamerfont{#2}\csuse{cookie@author@name@#1}\par}%
+  \ifcsvoid{cookie@author@email@#1}{}{%
+    \vspace{.12em}%
+    {\color{white!92!cookieAccent}\usebeamerfont{#3}%
+      \letcs\cookie@tmp@email{cookie@author@email@#1}%
+      \expandafter\cookie@mailto@light\expandafter{\cookie@tmp@email}\par}%
+  }%
+  \ifcsvoid{cookie@author@inst@#1}{}{%
+    \vspace{.14em}%
+    {\color{white!76!cookieAccent}\usebeamerfont{#4}\csuse{cookie@author@inst@#1}\par}%
+  }%
+}
+
+\newcommand{\cookie@closingauthorgrid@step}[1]{%
+  \ifnum#1>\cookie@authorcount\relax\else
+    \ifodd#1\relax
+      \ifnum#1>1\relax\par\vspace{\cookie@ca@rowgap}\fi
+      \noindent
+    \else
+      \hfill
+    \fi
+    \begin{minipage}[t]{.485\linewidth}
+      \cookie@closingauthorcard{#1}{\cookie@ca@namefont}{\cookie@ca@emailfont}{\cookie@ca@instfont}%
+    \end{minipage}%
+    \expandafter\cookie@closingauthorgrid@step\expandafter{\the\numexpr#1+1\relax}%
+  \fi
+}
+
+\newcommand{\cookie@renderclosingauthors}{%
+  \ifnum\cookie@authorcount=1\relax
+    \cookie@closingauthorcard{1}{cookie closing author 1 name}{cookie closing author 1 email}{cookie closing author 1 institute}%
+  \else
+    \ifnum\cookie@authorcount>4\relax
+      \def\cookie@ca@namefont{cookie closing author 5 name}%
+      \def\cookie@ca@emailfont{cookie closing author 5 email}%
+      \def\cookie@ca@instfont{cookie closing author 5 institute}%
+      \def\cookie@ca@rowgap{.60em}%
+    \else\ifnum\cookie@authorcount>2\relax
+      \def\cookie@ca@namefont{cookie closing author 4 name}%
+      \def\cookie@ca@emailfont{cookie closing author 4 email}%
+      \def\cookie@ca@instfont{cookie closing author 4 institute}%
+      \def\cookie@ca@rowgap{.75em}%
+    \else
+      \def\cookie@ca@namefont{cookie closing author 2 name}%
+      \def\cookie@ca@emailfont{cookie closing author 2 email}%
+      \def\cookie@ca@instfont{cookie closing author 2 institute}%
+      \def\cookie@ca@rowgap{.85em}%
+    \fi\fi
+    \cookie@closingauthorgrid@step{1}%
+    \par
+  \fi
+}
+
+% -----------------------------------------------------------------------------
+% Listas, legendas, bibliografia, blocos e teoremas
+% -----------------------------------------------------------------------------
+\setbeamertemplate{caption label separator}{: }
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{bibliography item}{\tikz[baseline=-.50ex]\fill[cookieAccent] (0,0) circle[radius=.28ex];}
+\setbeamertemplate{itemize item}{\tikz[baseline=-.55ex]\fill[cookieAccent] (0,0) circle[radius=.34ex];}
+\setbeamertemplate{itemize subitem}{\tikz[baseline=-.48ex]\fill[cookieMuted] (0,0) circle[radius=.25ex];}
+\setbeamertemplate{itemize subsubitem}{\tikz[baseline=-.42ex]\fill[cookieLine] (0,0) circle[radius=.20ex];}
+\setbeamertemplate{enumerate item}{\color{cookieAccent}\bfseries\insertenumlabel.}
+\setbeamertemplate{enumerate subitem}{\color{cookieAccent}\insertenumlabel.\insertsubenumlabel}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\newcommand{\cookie@qedglyph}{%
+  \ifcookie@tikzsymbolsavailable
+    \textcolor{cookieAccent}{\ensuremath{\Laughey}}%
+  \else
+    \textcolor{cookieAccent}{\ensuremath{\square}}%
+  \fi
+}
+\def\qedsymbol{\cookie@qedglyph}
+\setbeamertemplate{qed symbol}{\cookie@qedglyph}
+
+\newenvironment{cookiedefinitionblock}[1]{%
+  \begingroup
+  \cookie@definitionblockcolors
+  \begin{block}{#1}%
+}{%
+  \end{block}%
+  \endgroup
+}
+\newenvironment{cookietheoremblock}[1]{%
+  \begingroup
+  \cookie@theoremblockcolors
+  \begin{block}{#1}%
+}{%
+  \end{block}%
+  \endgroup
+}
+\newenvironment{cookieproofblock}[1]{%
+  \begingroup
+  \cookie@proofblockcolors
+  \begin{block}{#1}%
+}{%
+  \end{block}%
+  \endgroup
+}
+
+\let\cookie@plainthmstyle\th@plain
+\def\th@plain{%
+  \cookie@plainthmstyle
+  \def\inserttheoremblockenv{cookietheoremblock}%
+}
+\let\cookie@definitionthmstyle\th@definition
+\def\th@definition{%
+  \cookie@definitionthmstyle
+  \def\inserttheoremblockenv{cookiedefinitionblock}%
+}
+\setbeamertemplate{proof begin}{\begin{cookieproofblock}{\insertproofname}}
+\setbeamertemplate{proof end}{\end{cookieproofblock}}
+
+% -----------------------------------------------------------------------------
+% Sumário (TOC) e Agenda
+% -----------------------------------------------------------------------------
+\setbeamertemplate{section in toc}{%
+  \leavevmode
+  \parbox[t]{2.4em}{\raggedleft\textcolor{cookieAccent}{\bfseries\inserttocsectionnumber.}}%
+  \hspace{.85em}%
+  \parbox[t]{.74\linewidth}{\inserttocsection}\par\vspace{.30em}%
+}
+\setbeamertemplate{subsection in toc}{%
+  \leavevmode
+  \hspace*{3.25em}%
+  \parbox[t]{2.4em}{\raggedleft\textcolor{cookieMuted}{\inserttocsectionnumber.\inserttocsubsectionnumber}}%
+  \hspace{.85em}%
+  \parbox[t]{.64\linewidth}{\textcolor{cookieMuted}{\inserttocsubsection}}\par\vspace{.18em}%
+}
+
+\newcount\cookie@agendatotal
+\newcount\cookie@agendasplit
+\newcount\cookie@agendarightstart
+
+\newcommand{\cookie@agendarendertoc}[1][]{%
+  \ifblank{#1}{%
+    \cookie@agendatotal=\cookie@totalsections\relax
+    \ifnum\cookie@agendatotal>6\relax
+      \cookie@agendasplit=\cookie@agendatotal
+      \advance\cookie@agendasplit by 1\relax
+      \divide\cookie@agendasplit by 2\relax
+      \cookie@agendarightstart=\cookie@agendasplit
+      \advance\cookie@agendarightstart by 1\relax
+      \begin{minipage}[t]{.48\linewidth}
+        \tableofcontents[hideallsubsections,sections={1-\number\cookie@agendasplit}]%
+      \end{minipage}%
+      \hfill
+      \begin{minipage}[t]{.48\linewidth}
+        \tableofcontents[hideallsubsections,sections={\number\cookie@agendarightstart-\number\cookie@agendatotal}]%
+      \end{minipage}%
+    \else
+      \tableofcontents[hideallsubsections]%
+    \fi
+  }{%
+    \tableofcontents[hideallsubsections,#1]%
+  }%
+}
+
+\newcommand{\cookie@agendatoc}[1][]{%
+  \begingroup
+    \setbeamertemplate{section in toc}{%
+      \par\vspace{.08em}%
+      {\usebeamerfont{cookie agenda section}\raggedright
+        \hyphenpenalty=10000\exhyphenpenalty=10000
+        \noindent\hangindent=3.05em\hangafter=1%
+        \makebox[2.18em][r]{%
+          \raisebox{-.18ex}{\textcolor{cookieAccent}{\usebeamerfont{cookie agenda section number}\inserttocsectionnumber}}%
+        }%
+        \hspace{.75em}%
+        \textcolor{cookieInk}{\strut\inserttocsection\strut}\par}%
+      \par\vspace{.08em}%
+    }%
+    \setbeamertemplate{subsection in toc}{%
+      {\usebeamerfont{cookie agenda subsection}%
+        \noindent\hspace*{4.10em}%
+        \hangindent=7.97em\hangafter=1%
+        \makebox[3.05em][r]{%
+          \textcolor{cookieMuted}{\usebeamerfont{cookie agenda subsection number}%
+            \inserttocsectionnumber.\inserttocsubsectionnumber}%
+        }%
+        \hspace{.82em}%
+        \textcolor{cookieMuted}{\strut\inserttocsubsection\strut}\par}%
+      \par\vspace{.12em}%
+    }%
+    \cookie@agendarendertoc[#1]%
+  \endgroup
+}
+
+% -----------------------------------------------------------------------------
+% Capa (Title page) e \makeagenda
+% -----------------------------------------------------------------------------
+\newcommand{\cookie@drawtitleart}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \coordinate (cookie@cuttop) at ($(current page.north east)+(-.31\paperwidth,0)$);
+    \coordinate (cookie@cutbottom) at ($(current page.south east)+(-.43\paperwidth,0)$);
+    \path[fill=cookieAccent]
+      (cookie@cuttop) -- (current page.north east) -- (current page.south east) -- (cookie@cutbottom) -- cycle;
+    \ifdefempty{\insertcookiebackground}{%
+      \draw[white,opacity=.18,line width=4pt] ($(current page.center)+(.34\paperwidth,.10\paperheight)$) circle[radius=.115\paperheight];
+      \draw[white,opacity=.12,line width=3pt] ($(current page.center)+(.27\paperwidth,-.15\paperheight)$) circle[radius=.072\paperheight];
+      \fill[white,opacity=.18] ($(current page.center)+(.40\paperwidth,-.22\paperheight)$) circle[radius=.018\paperheight];
+      \fill[white,opacity=.22] ($(current page.center)+(.34\paperwidth,.26\paperheight)$) circle[radius=.012\paperheight];
+    }{%
+      \begin{scope}
+        \clip (cookie@cuttop) -- (current page.north east) -- (current page.south east) -- (cookie@cutbottom) -- cycle;
+        \node[anchor=center,inner sep=0] at ($(current page.east)+(-.16\paperwidth,0)$)
+          {\includegraphics[height=\paperheight]{\insertcookiebackground}};
+        \fill[cookieAccent,opacity=.24] (current page.south west) rectangle (current page.north east);
+      \end{scope}
+    }%
+    \ifx\inserttitlegraphic\@empty\else
+      \node[anchor=center] at ($(current page.east)+(-.16\paperwidth,0)$) {\inserttitlegraphic};
+    \fi
+  \end{tikzpicture}%
+}
+
+\setbeamertemplate{title page}{%
+  \cookie@drawtitleart
+  \vspace*{.055\paperheight}%
+  \begin{minipage}[t][.83\paperheight][t]{.58\paperwidth}
+    \raggedright
+    \ifdefempty{\insertcookietagline}{}{\cookiekicker{\insertcookietagline}\par\vspace{.9em}}%
+    {\usebeamerfont{title}\usebeamercolor[fg]{title}\cookie@format{\inserttitle}\par}%
+    \ifx\@subtitle\@empty\else\vspace{.45em}{\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}\fi%
+    \vspace{1.05em}{\color{cookieAccent}\rule{.16\paperwidth}{1.4pt}}\par
+    \vspace{1.15em}
+    \ifnum\cookie@authorcount>0\relax
+      \cookie@rendertitleauthors
+    \else
+      \ifx\@author\@empty\else\usebeamerfont{author}\usebeamercolor[fg]{author}\insertauthor\par\fi%
+      \ifdefempty{\insertcookieemail}{}{\vspace{.18em}{\small\href{mailto:\insertcookieemail}{\insertcookieemail}\par}}%
+      \vspace{1.2em}
+      \ifx\@institute\@empty\else\usebeamerfont{institute}\usebeamercolor[fg]{institute}\insertinstitute\par\fi%
+      \ifdefempty{\insertcookieuni}{}{\usebeamerfont{institute}\usebeamercolor[fg]{institute}\insertcookieuni\par}%
+    \fi
+    \vfill
+    \ifdefempty{\insertcookielocation}{}{\usebeamerfont{date}\usebeamercolor[fg]{date}\insertcookielocation\hspace{.55em}\textcolor{cookieLine}{/}\hspace{.55em}}%
+    \ifx\@date\@empty\else\usebeamerfont{date}\usebeamercolor[fg]{date}\insertdate\fi%
+  \end{minipage}%
+}
+
+\newcommand{\makeagenda}[1][]{%
+  \begin{frame}[plain,t]
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[cookieAccent!7]
+        (current page.south west) rectangle ($(current page.north west)+(.060\paperwidth,0)$);
+      \fill[cookieAccent]
+        (current page.south west) rectangle ($(current page.north west)+(.012\paperwidth,0)$);
+      \node[anchor=east,text=cookieAccent!7,font=\usebeamerfont{cookie agenda watermark}]
+        at ($(current page.east)+(-.060\paperwidth,-.185\paperheight)$) {UFPA};
+      \node[anchor=west,text=cookieAccent,font=\usebeamerfont{cookie agenda kicker}]
+        at ($(current page.west)+(.087\paperwidth,.145\paperheight)$) {ROADMAP};
+      \node[anchor=west,text=cookieInk,font=\usebeamerfont{cookie agenda title}]
+        at ($(current page.west)+(.087\paperwidth,.005\paperheight)$) {Agenda};
+      \draw[cookieAccent,line width=1.2pt]
+        ($(current page.west)+(.087\paperwidth,-.120\paperheight)$)
+        -- ($(current page.west)+(.177\paperwidth,-.120\paperheight)$);
+      \node[anchor=west,inner sep=0pt,text width=.58\paperwidth]
+        at ($(current page.west)+(.360\paperwidth,0)$)
+        {\begin{minipage}[c]{.58\paperwidth}
+          \cookie@agendatoc[#1]%
+        \end{minipage}};
+    \end{tikzpicture}%
+  \end{frame}%
+}
+
+\renewcommand{\maketitle}{%
+  \ifbeamer@inframe
+    \titlepage
+    \ifdefstring{\cookie@toc}{aftertitle}{%
+      \PackageWarning{theme/innertheme}{toc=aftertitle ignored because \string\maketitle\space was used inside a frame; call \string\makeagenda\space after the frame}%
+    }{}%
+  \else
+    \begin{frame}[plain,noframenumbering]
+      \titlepage
+    \end{frame}
+    \ifdefstring{\cookie@toc}{aftertitle}{\makeagenda}{}%
+  \fi
+}
+
+% -----------------------------------------------------------------------------
+% Divisórias de seção e subseção
+% -----------------------------------------------------------------------------
+\providecommand{\cookie@totalsections}{1}
+\AtEndDocument{%
+  \immediate\write\@auxout{\string\gdef\string\cookie@totalsections{\arabic{section}}}%
+}
+
+\newcommand{\cookie@writesubsectiontotal}{%
+  \ifnum\value{section}>0\relax
+    \immediate\write\@auxout{%
+      \string\expandafter\string\gdef
+      \string\csname\space cookie@subsections@\arabic{section}\string\endcsname
+      {\arabic{subsection}}%
+    }%
+  \fi
+}
+\pretocmd{\section}{\cookie@writesubsectiontotal}{}{%
+  \PackageWarning{theme/innertheme}{Could not patch \string\section; subsection totals may be unavailable}%
+}
+\AtEndDocument{\cookie@writesubsectiontotal}
+
+\newcommand{\cookie@subsectiontotal}{%
+  \ifcsdef{cookie@subsections@\arabic{section}}{%
+    \csuse{cookie@subsections@\arabic{section}}%
+  }{%
+    \insertsubsectionnumber
+  }%
+}
+
+\newdimen\cookie@subsectionbarwidth
+\cookie@subsectionbarwidth=.30\paperwidth
+\newcommand{\cookie@subsectionprogress}{%
+  \@tempcnta=\cookie@subsectiontotal\relax
+  \ifnum\@tempcnta<\value{subsection}\relax\@tempcnta=\value{subsection}\relax\fi
+  \cookie@progresswidth=\cookie@subsectionbarwidth
+  \divide\cookie@progresswidth by \@tempcnta
+  \multiply\cookie@progresswidth by \value{subsection}
+  \begin{tikzpicture}[baseline]
+    \fill[cookieLine] (0,0) rectangle (\cookie@subsectionbarwidth,.045cm);
+    \fill[cookieAccent] (0,0) rectangle (\cookie@progresswidth,.045cm);
+  \end{tikzpicture}%
+}
+
+\newcommand{\cookie@sectionprogress}{%
+  \@tempcnta=\cookie@totalsections\relax
+  \ifnum\@tempcnta<\insertsectionnumber\relax\@tempcnta=\insertsectionnumber\relax\fi
+  \cookie@progresswidth=\cookie@sectionbarwidth
+  \divide\cookie@progresswidth by \@tempcnta
+  \multiply\cookie@progresswidth by \insertsectionnumber
+  \begin{tikzpicture}[baseline]
+    \fill[cookieLine] (0,0) rectangle (\cookie@sectionbarwidth,.055cm);
+    \fill[cookieAccent] (0,0) rectangle (\cookie@progresswidth,.055cm);
+  \end{tikzpicture}%
+}
+
+\newcommand{\cookie@sectionpageframe}{%
+  \begin{frame}[plain,noframenumbering,c]
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[cookieAccent]
+        (current page.south west) rectangle ($(current page.north west)+(.012\paperwidth,0)$);
+      \node[anchor=west,inner sep=0pt,text width=.72\paperwidth,align=left]
+        at ($(current page.west)+(.07\paperwidth,-.01\paperheight)$)
+        {\begin{minipage}[c]{.72\paperwidth}
+          \raggedright
+          {\color{cookieAccent}\usebeamerfont{cookie section number}\insertsectionnumber\par}%
+          \vspace{.45em}%
+          {\usebeamerfont{section title}\usebeamercolor[fg]{section title}\cookie@format{\insertsectionhead}\par}%
+          \ifdefstring{\cookie@sectionpage}{progressbar}{%
+            \vspace{2.0em}%
+            \noindent\cookie@sectionprogress
+          }{}%
+        \end{minipage}};
+      \fill[cookieAccent] ($(current page.east)+(-.095\paperwidth,.24\paperheight)$) circle[radius=.014\paperheight];
+      \fill[cookieAccent,opacity=.45] ($(current page.east)+(-.072\paperwidth,.18\paperheight)$) circle[radius=.008\paperheight];
+    \end{tikzpicture}
+  \end{frame}%
+}
+
+\newcommand{\cookie@subsectionpageframe}{%
+  \begin{frame}[plain,noframenumbering,c]
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[cookieAccent]
+        (current page.south west) rectangle ($(current page.north west)+(.012\paperwidth,0)$);
+
+      \node[anchor=west,inner sep=0pt,text width=.62\paperwidth,align=left]
+        at ($(current page.west)+(.085\paperwidth,-.01\paperheight)$)
+        {\begin{minipage}[c]{.62\paperwidth}
+          \raggedright
+          {\color{cookieAccent}\usebeamerfont{cookie subsection kicker}%
+            SECTION~\insertsectionnumber\hspace{.65em}\textcolor{cookieLine}{/}\hspace{.65em}\MakeUppercase{\insertsectionhead}\par}%
+          \vspace{1.2em}%
+          {\usebeamerfont{subsection title}\usebeamercolor[fg]{subsection title}%
+            \cookie@format{\insertsubsectionhead}\par}%
+          \ifdefstring{\cookie@subsectionpage}{progressbar}{%
+            \vspace{2.0em}%
+            \noindent\raisebox{.25ex}{\cookie@subsectionprogress}\hspace{1.2em}%
+            {\color{cookieMuted}\usebeamerfont{cookie subsection counter}\insertsubsectionnumber\,/\,\cookie@subsectiontotal}%
+          }{%
+            \vspace{1.6em}%
+            \noindent\textcolor{cookieAccent}{\rule{.10\paperwidth}{1.4pt}}%
+          }%
+        \end{minipage}};
+
+      \node[anchor=east,text=cookieAccent!12,font=\usebeamerfont{cookie subsection watermark}]
+        at ($(current page.east)+(-.070\paperwidth,.225\paperheight)$)
+        {\insertsectionnumber.\insertsubsectionnumber};
+    \end{tikzpicture}
+  \end{frame}%
+}
+
+\AtBeginSection[]{%
+  \ifdefstring{\cookie@sectionpage}{none}{}{\cookie@sectionpageframe}%
+}
+\AtBeginSubsection[]{%
+  \ifdefstring{\cookie@subsectionpage}{none}{}{\cookie@subsectionpageframe}%
+}
+
+% -----------------------------------------------------------------------------
+% Frames standout / plain e ambiente wide
+% -----------------------------------------------------------------------------
+\newif\ifcookie@standoutframe
+\define@key{beamerframe}{standout}[true]{%
+  \global\cookie@standoutframetrue
+  \begingroup
+  \let\cookie@savedKVprefix\KV@prefix
+  \beamer@plainframetrue
+  \def\beamer@frametemplate{\beamer@frametemplate@plain}%
+  \beamer@frametopskip=0pt plus 1fill\relax
+  \beamer@framebottomskip=0pt plus 1.5fill\relax
+  \beamer@frametopskipautobreak=0pt plus .4\paperheight\relax
+  \beamer@framebottomskipautobreak=0pt plus .6\paperheight\relax
+  \setbeamercolor{background canvas}{bg=cookieAccent}%
+  \setbeamercolor{normal text}{fg=white,bg=cookieAccent}%
+  \setbeamercolor{structure}{fg=white}%
+  \setbeamercolor{alerted text}{fg=white}%
+  \setbeamertemplate{frametitle}{}%
+  \setbeamertemplate{footline}{}%
+  \centering
+  \usebeamerfont{standout}%
+  \color{white}%
+  \let\KV@prefix\cookie@savedKVprefix
+}
+
+\apptocmd{\beamer@reseteecodes}{%
+  \ifcookie@standoutframe
+    \endgroup
+    \global\cookie@standoutframefalse
+  \fi
+}{}{%
+  \PackageWarning{theme/innertheme}{Could not patch \string\beamer@reseteecodes; standout frame state may leak}%
+}
+
+\newcommand{\cookieplain}[2][cookieAccent]{%
+  \begingroup\colorlet{cookieAccent}{#1}%
+  \begin{frame}[noframenumbering,standout]#2\end{frame}%
+  \endgroup
+}
+
+\newenvironment{wide}{%
+  \par\begingroup
+  \hspace*{\dimexpr-\beamer@leftmargin+.035\paperwidth\relax}%
+  \begin{minipage}{.91\paperwidth}%
+}{%
+  \end{minipage}\endgroup\par
+}
+
+% -----------------------------------------------------------------------------
+% Slide de encerramento (Closing frame)
+% -----------------------------------------------------------------------------
+\newcommand{\makeclosing}{%
+  \begin{frame}[noframenumbering,standout]
+    \begin{minipage}[c]{.62\paperwidth}
+      \raggedright
+      {\usebeamerfont{standout}\insertcookieclosingtitle\par}
+      \vspace{.55em}
+      {\Large\mdseries\insertcookieclosingtext\par}
+      \vspace{1.15em}
+      \ifnum\cookie@authorcount>0\relax
+        \cookie@renderclosingauthors
+      \else
+        {\small\mdseries
+          \ifx\@author\@empty\else\insertauthor\fi%
+          \ifdefempty{\insertcookieemail}{}{\par\vspace{.22em}\href{mailto:\insertcookieemail}{\insertcookieemail}}%
+        }
+      \fi
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[c]{.25\paperwidth}
+      \centering
+      \ifdefempty{\insertcookieclosingqr}{%
+        \cookiepenguin[scale=.78]
+      }{%
+        \ifcookie@qrcodeavailable
+          \begingroup
+          \setlength{\fboxsep}{2.0mm}%
+          \href{\insertcookieclosingqr}{\colorbox{white}{{\color{black}\normalfont\normalsize\qrcode[height=.18\paperheight]{\insertcookieclosingqr}}}}%
+          \endgroup
+        \else
+          {\small\ttfamily\url{\insertcookieclosingqr}}%
+        \fi
+        \par\vspace{.45em}
+        {\usebeamerfont{cookie closing qr label}\insertcookieclosingqrlabel\par}%
+        \vspace{.45em}
+        \cookiepenguin[scale=.36]
+      }%
+    \end{minipage}%
+  \end{frame}%
+}
+
+\AtEndDocument{%
+  \ifdefstring{\cookie@closing}{contact}{\makeclosing}{}%
+}
+
+\mode<all>
+\endinput

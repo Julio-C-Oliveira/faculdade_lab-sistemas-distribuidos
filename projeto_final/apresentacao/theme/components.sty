@@ -1,0 +1,185 @@
+% =============================================================================
+% Cookie Beamer Components (theme/components.sty)
+% =============================================================================
+% Componentes visuais reutilizáveis: badges, kickers, separadores, ícones,
+% estilos TikZ, overlays, modais, citações, cartões e mascote.
+% Carregado automaticamente por beamerthemecookie.sty via \RequirePackage{theme/components}.
+% =============================================================================
+\ProvidesPackage{theme/components}[2026/12/02 Cookie Beamer visual components]
+
+\mode<presentation>
+
+% -----------------------------------------------------------------------------
+% Elementos inline e micro-componentes
+% -----------------------------------------------------------------------------
+\newcommand{\cookiekicker}[1]{%
+  {\usebeamerfont{cookie kicker}\color{cookieAccent}\MakeUppercase{#1}}%
+}
+\newcommand{\cookiebadge}[1]{%
+  \tikz[baseline=(cookie@badge.base)]\node[
+    rounded corners=1.2mm,
+    inner xsep=1.1mm,
+    inner ysep=.45mm,
+    fill=cookieAccent!12,
+    text=cookieAccent,
+    font=\scriptsize\bfseries
+  ] (cookie@badge) {#1};%
+}
+\newcommand{\cookieseparator}{%
+  \par\vspace{.4em}{\color{cookieAccent}\rule{.16\linewidth}{1.1pt}}\par\vspace{.4em}%
+}
+\newcommand{\cookiecheck}{%
+  \tikz[baseline=-.55ex,line cap=round,line join=round,x=.72ex,y=.72ex]
+    \draw[cookieExample,line width=.36ex] (0,.58) -- (.42,.12) -- (1.08,1.02);%
+}
+\newcommand{\cookiecross}{%
+  \tikz[baseline=-.45ex,line cap=round,x=.72ex,y=.72ex]
+    \draw[cookieAlert,line width=.34ex] (0,0) -- (.95,.95) (0,.95) -- (.95,0);%
+}
+
+% -----------------------------------------------------------------------------
+% Estilos TikZ (overlays, diagramas e modais)
+% -----------------------------------------------------------------------------
+\tikzset{
+  invisible/.style={opacity=0,text opacity=0},
+  muted/.style={opacity=.42,text opacity=.42},
+  visible on/.style={alt={#1{}{invisible}}},
+  hidden on/.style={alt={#1{invisible}{}}},
+  muted on/.style={alt={#1{muted}{}}},
+  unmuted on/.style={alt={#1{}{muted}}},
+  alt/.code args={<#1>#2#3}{\alt<#1>{\pgfkeysalso{#2}}{\pgfkeysalso{#3}}},
+  cookie node/.style={rounded corners=1.5mm,draw=cookieLine,fill=white,inner sep=2mm},
+  cookie accent node/.style={cookie node,draw=cookieAccent,fill=cookieAccent!7},
+  cookie arrow/.style={-{Latex[length=2mm]},line width=.8pt,draw=cookieInk,rounded corners=1mm},
+  cookie modal backdrop/.style={fill=cookieInk,opacity=.72},
+  cookie modal box/.style={
+    draw=cookieInk,
+    line width=.9pt,
+    fill=cookiePaper,
+    text=cookieInk,
+    rounded corners=2mm,
+    inner xsep=5mm,
+    inner ysep=4mm,
+    text width=.68\paperwidth,
+    align=left
+  },
+  cookie modal title/.style={
+    fill=cookieInk,
+    text=white,
+    rounded corners=1.8mm,
+    inner xsep=3.5mm,
+    inner ysep=1.45mm,
+    font=\bfseries
+  }
+}
+
+% -----------------------------------------------------------------------------
+% Helpers de overlay e cartões modais
+% -----------------------------------------------------------------------------
+\newcommand<>{\cookiereveal}[1]{\uncover#2{#1}}
+\newcommand<>{\cookiefocus}[1]{%
+  \alt#2{#1}{{\color{cookieMuted!62}#1}}%
+}
+
+\newenvironment<>{cookiemodal}[1][]{%
+  \def\cookie@modaltitle{#1}%
+  \begin{visibleenv}#2%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[cookie modal backdrop]
+      (current page.south west) rectangle (current page.north east);
+    \node[cookie modal box] (cookie@modalcontent) at (current page.center) \bgroup
+      \begin{minipage}{.68\paperwidth}
+        \color{cookieInk}%
+        \ifblank{#1}{}{\vspace*{.35em}}%
+        \ignorespaces
+}{%
+        \unskip
+      \end{minipage}
+    \egroup;
+    \ifblank{\cookie@modaltitle}{}{%
+      \node[cookie modal title,anchor=center]
+        at (cookie@modalcontent.north) {\cookie@modaltitle};%
+    }%
+  \end{tikzpicture}%
+  \end{visibleenv}%
+}
+
+% Compatibility alias: \begin{modal}<2>[Title] ... \end{modal}
+\@ifundefined{modal}{%
+  \let\modal\cookiemodal
+  \let\endmodal\endcookiemodal
+}{%
+  \PackageWarning{theme/components}{Environment `modal' already defined; use `cookiemodal'}%
+}
+
+% -----------------------------------------------------------------------------
+% Mascote e citações
+% -----------------------------------------------------------------------------
+\newcommand{\cookiepenguin}[1][]{%
+  \begin{tikzpicture}[baseline=-.55ex,#1]
+    \ifcookie@penguinavailable
+      \penguin[body=cookieInk,belly=cookiePaper,bill=cookieWarm,feet=cookieWarm]
+    \else
+      \fill[cookieInk] (0,1.05) ellipse[x radius=.58,y radius=.88];
+      \fill[cookiePaper] (0,.78) ellipse[x radius=.40,y radius=.52];
+      \fill[cookiePaper] (-.18,1.52) ellipse[x radius=.09,y radius=.13];
+      \fill[cookiePaper] (.18,1.52) ellipse[x radius=.09,y radius=.13];
+      \fill[cookieInk] (-.16,1.50) circle[radius=.035];
+      \fill[cookieInk] (.16,1.50) circle[radius=.035];
+      \fill[cookieWarm] (0,1.34) -- (-.14,1.46) -- (.14,1.46) -- cycle;
+      \fill[cookieWarm] (-.27,.22) ellipse[x radius=.22,y radius=.07];
+      \fill[cookieWarm] (.27,.22) ellipse[x radius=.22,y radius=.07];
+    \fi
+    \draw[cookieAccent,line width=1.05pt] (0,2.25) ellipse[x radius=.48,y radius=.10];
+    \fill[cookieAccent]
+      (0,.72) .. controls (-.18,.88) and (-.34,.68) .. (0,.42)
+      .. controls (.34,.68) and (.18,.88) .. (0,.72) -- cycle;
+  \end{tikzpicture}%
+}
+
+\newenvironment{cookiequote}[1][]{%
+  \def\cookie@quoteauthor{#1}%
+  \begin{tcolorbox}[
+    enhanced,
+    frame hidden,
+    colback=cookieSoft!56!cookiePaper,
+    coltext=cookieInk,
+    borderline west={1.5pt}{0pt}{cookieAccent},
+    sharp corners,
+    left=5mm,right=4mm,top=3.2mm,bottom=3.0mm,
+    before skip=.7em,after skip=.7em
+  ]%
+  \usebeamerfont{cookie quote}\ignorespaces
+}{%
+  \unskip\par\vspace{.65em}%
+  \ifblank{\cookie@quoteauthor}{}{%
+    \hfill{\usebeamerfont{cookie quote author}\normalfont\textcolor{cookieMuted}{--- \cookie@quoteauthor}}%
+  }%
+  \end{tcolorbox}%
+}
+
+% -----------------------------------------------------------------------------
+% Cartões (cookiecard)
+% -----------------------------------------------------------------------------
+\newtcolorbox{cookiecard}[1][]{%
+  enhanced,
+  colback=cookieSoft!58!cookiePaper,
+  colframe=cookieLine,
+  coltext=cookieInk,
+  colbacktitle=cookieAccent!12,
+  coltitle=cookieInk,
+  fonttitle=\bfseries,
+  boxrule=.55pt,
+  arc=1.6mm,
+  outer arc=1.6mm,
+  left=2.2mm,
+  right=2.2mm,
+  top=1.8mm,
+  bottom=1.8mm,
+  before skip=.45em,
+  after skip=.45em,
+  #1
+}
+
+\mode<all>
+\endinput
