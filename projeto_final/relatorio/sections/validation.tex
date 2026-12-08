@@ -1,13 +1,5 @@
-\section{VALIDAÇÃO ESTÁTICA, ROTEIRO EXPERIMENTAL E ANÁLISE DE RESILIÊNCIA}
+\section{ANÁLISE DE RESILIÊNCIA E ROTEIRO EXPERIMENTAL}
 \label{sec:validacao}
-
-\subsection{Auditoria Estática Automatizada do Arquivo \texttt{.pkt}/\texttt{.xml}}
-
-Para assegurar fidelidade de $100\%$ entre a documentação técnica e a topologia oficial entregue, o arquivo \texttt{projeto\_final\_equipe\_08\_Lab\_SD.pkt} foi descriptografado com o utilitário \texttt{tools/decrypt\_pkt\_9-0-0.py} (gerando \texttt{projeto\_final\_equipe\_08\_Lab\_SD.xml}, de $3{,}28\text{ MB}$) e submetido ao auditor automatizado dedicado (\texttt{build\_projeto\_final.py}). A Tabela~\ref{tab:auditoria_estatica} consolida os sete blocos de verificação executados sobre o XML e os scripts embarcados.
-
-\input{sections/tabelas/auditoria_estatica}
-
-Todas as verificações estruturais foram aprovadas sem erros ou conflitos: os 69 endereços IPv4 estáticos configurados (31 interfaces de roteador e 38 hosts estáticos) são mutuamente exclusivos; todos os gateways pertencem à respectiva sub-rede \texttt{/24}; os 95 enlaces físicos e GPIO estão marcados como funcionais; os 9 roteadores formam um grafo OSPF conexo em Área~0; e os 13 scripts Python embarcados nos dispositivos coincidem integralmente com os códigos-fonte de referência em \texttt{projeto\_final/scripts/}, confirmando paridade dos parâmetros de comunicação e coordenação (\texttt{CENTRAL\_IP = "10.0.0.10"}, \texttt{PORTA\_EDGE = 5001}, \texttt{CENTRAL\_PORTA = 5000}, \texttt{QUORUM = 4}, \texttt{N\_PARAMS = 55}).
 
 \subsection{Análise Teórica de Resiliência e Tolerância a Falhas}
 
@@ -46,7 +38,5 @@ T8 & Executar \texttt{ping} de um PC da Administração (\texttt{192.168.100.31}
 \end{table}
 
 \subsection{Evidências Visuais do Simulador}
-
-As capturas de tela da execução interativa no Packet Tracer são gerenciadas automaticamente pelo arquivo \texttt{sections/tabelas/evidencias.tex}, regenerado a cada compilação do pacote a partir das imagens adicionadas em \texttt{projeto\_final/relatorio/pics/}.
 
 \input{sections/tabelas/evidencias}

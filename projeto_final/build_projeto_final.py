@@ -874,7 +874,7 @@ def generate_latex_tables(data: dict, ribs: dict, checks: list):
     lines = [
         r"\begin{table}[H]",
         r"\centering",
-        r"\caption{Inventário consolidado dos 107 dispositivos ativos extraídos do XML (excluindo 1 \textit{Power Distribution Device} auxiliar do simulador).}",
+        r"\caption{Inventário consolidado dos 107 dispositivos ativos da topologia (excluindo 1 \textit{Power Distribution Device} auxiliar do simulador).}",
         r"\label{tab:inventario}",
         r"\footnotesize",
         r"\begin{tabular}{@{}l c p{7.6cm}@{}}",
@@ -886,7 +886,7 @@ def generate_latex_tables(data: dict, ribs: dict, checks: list):
         lines.append(f"{tex_escape(cat)} & {qty} & {tex_escape(dist_txt)} \\\\")
     lines += [
         r"\midrule",
-        f"\\textbf{{Total de ativos funcionais}} & \\textbf{{{len(data['devices'])}}} & \\textbf{{95 enlaces físicos/IoT verificados no XML}} \\\\",
+        f"\\textbf{{Total de ativos funcionais}} & \\textbf{{{len(data['devices'])}}} & \\textbf{{95 enlaces físicos e IoT na topologia}} \\\\",
         r"\bottomrule",
         r"\end{tabular}",
         r"\end{table}",
@@ -1052,11 +1052,9 @@ def generate_evidencias_tex() -> list:
             "% Adicione prints do Packet Tracer (ex: topologia_pt.png, painel_fedavg.png, teste_sirene.png)\n"
             "% em projeto_final/relatorio/pics/ e execute: python3 projeto_final/build_projeto_final.py --package\n"
             r"\begin{quote}" "\n"
-            r"\small\textit{\textbf{Nota sobre capturas do simulador:} até a compilação desta versão do relatório, "
-            r"a validação documentada fundamenta-se na auditoria estática automatizada do arquivo \texttt{.pkt}/\texttt{.xml} "
-            r"e dos 13 scripts embarcados. O projeto LaTeX está preparado para incorporar automaticamente as capturas reais "
-            r"do Cisco Packet Tracer (topologia executada, painel HTTP do \texttt{SBC-Central}, portal do \texttt{Server-Web}, "
-            r"disparo de sirene e failover OSPF) assim que forem depositadas em \texttt{relatorio/pics/} e o pacote for recompilado.}" "\n"
+            r"\small\textit{\textbf{Nota sobre capturas do simulador:} as evidências visuais da execução interativa "
+            r"no Cisco Packet Tracer (topologia em operação, painel HTTP do \texttt{SBC-Central}, portal do \texttt{Server-Web}, "
+            r"acionamento de sirene e failover OSPF) serão incorporadas nesta seção após a execução dos testes práticos no simulador.}" "\n"
             r"\end{quote}" "\n"
         )
         (TAB_DIR / "evidencias.tex").write_text(content, encoding="utf-8")

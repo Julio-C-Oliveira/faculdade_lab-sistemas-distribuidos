@@ -1,27 +1,4 @@
-\section{Auditoria, Resiliência e Demonstração}
-
-\begin{frame}{Auditoria Estática Automatizada do Arquivo \texttt{.xml}}{Verificação integral via \texttt{build\_projeto\_final.py} sobre o \texttt{.pkt} oficial}
-  \small
-  \begin{tabularx}{\textwidth}{@{}l X c@{}}
-    \toprule
-    \textbf{Verificação Estrutural} & \textbf{Evidência Extraída do XML (3{,}28 MB)} & \textbf{Status} \\
-    \midrule
-    Unicidade de hostnames & 107 dispositivos ativos (+1 PDD auxiliar = 108 nós) & \cookiecheck \\
-    Unicidade de IPs estáticos & 69 endereços IPv4 únicos (31 interfaces + 38 hosts) & \cookiecheck \\
-    Gateways e máscaras & 38 hosts estáticos coerentes com sua sub-rede \texttt{/24} & \cookiecheck \\
-    Conectividade OSPF Área 0 & 9/9 roteadores alcançáveis via 11 enlaces WAN \texttt{/30} & \cookiecheck \\
-    Pools DHCP e Wi-Fi & 7 pools (\texttt{.100+}, exclusão \texttt{.1}--\texttt{.99}), 7 APs e 14 PDAs & \cookiecheck \\
-    Integridade dos enlaces & 95/95 cabos físicos e conexões GPIO funcionais & \cookiecheck \\
-    Paridade dos scripts Python & 1 Central + 6 Edge + 6 MCU (100\% alinhados a \texttt{scripts/}) & \cookiecheck \\
-    \bottomrule
-  \end{tabularx}
-
-  \note{
-    \begin{itemize}
-      \item Reforçar que descriptografamos o \texttt{.pkt} oficial e auditamos cada dispositivo, cabo, IP, rota OSPF e script embarcado automaticamente.
-    \end{itemize}
-  }
-\end{frame}
+\section{Resiliência e Demonstração}
 
 \begin{frame}{Tolerância a Falhas: Degradação Controlada}{Comportamento combinado da Camada 3 (OSPF) e da Aplicação (FedAvg)}
   \begin{columns}[T,onlytextwidth]

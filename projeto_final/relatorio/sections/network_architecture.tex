@@ -18,7 +18,7 @@ A Figura~\ref{fig:malha_ospf} apresenta o diagrama vetorial da malha de intercon
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.95\textwidth,height=0.68\textheight,keepaspectratio]{pics/cenario_real.png}
-    \caption{Mapa integral da topologia extraído automaticamente das coordenadas lógicas $(x, y)$ do arquivo \texttt{projeto\_final\_equipe\_08\_Lab\_SD.xml}, abrangendo os 107 dispositivos ativos, os 95 enlaces e as 9 áreas de rede.}
+    \caption{Mapa integral da topologia implementada em \texttt{projeto\_final\_equipe\_08\_Lab\_SD.pkt}, abrangendo os 107 dispositivos ativos, os 95 enlaces e as 9 áreas de rede.}
     \label{fig:cenario_real}
 \end{figure}
 
@@ -26,7 +26,7 @@ Para preservar a modularidade e a simetria da planta, todos os seis setores de p
 
 \input{sections/figuras/fig_setor_ot}
 
-A Tabela~\ref{tab:inventario} sintetiza o inventário completo dos 107 dispositivos funcionais contabilizados na auditoria do XML (o detalhamento individual de cada nó, coordenadas e mapa das 234 portas de switch está registrado no relatório de auditoria integral em \texttt{projeto\_final/analise/}).
+A Tabela~\ref{tab:inventario} sintetiza o inventário completo dos 107 dispositivos funcionais presentes na topologia.
 
 \input{sections/tabelas/inventario_resumo}
 
@@ -67,4 +67,4 @@ Na camada de aplicação HTTP (porta TCP 80), além do painel dinâmico gerado p
     \item \textbf{\texttt{Server-Manutencao} (\texttt{192.168.110.10}):} portal ilustrativo de Engenharia e Manutenção para acompanhamento de ordens de serviço a partir dos alertas de borda, igualmente fora do plano federado.
 \end{enumerate}
 
-Destaca-se, por fidelidade ao XML auditado, que \textbf{não há VLANs 802.1Q, ACLs, NAT ou rotas estáticas} configuradas nesta versão da topologia: todo o encaminhamento inter-redes é provido exclusivamente pelo OSPFv2 Área 0, permitindo conectividade plena entre TI, OT e Cloud. As implicações de segurança dessa escolha são analisadas criticamente na Seção~\ref{sec:conclusao}.
+Destaca-se que \textbf{não há VLANs 802.1Q, ACLs, NAT ou rotas estáticas} configuradas nesta versão da topologia: todo o encaminhamento inter-redes é provido exclusivamente pelo OSPFv2 Área 0, permitindo conectividade plena entre TI, OT e Cloud. As implicações de segurança dessa escolha são analisadas criticamente na Seção~\ref{sec:conclusao}.

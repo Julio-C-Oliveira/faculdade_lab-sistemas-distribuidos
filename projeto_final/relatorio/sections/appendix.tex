@@ -1,7 +1,7 @@
 \section{CONFIGURAÇÕES REPRESENTATIVAS DOS ROTEADORES (\textit{RUNNING-CONFIGS})}
 \label{app:configs}
 
-Para concisão editorial, apresentam-se abaixo as configurações ativas (\texttt{running-config}) extraídas diretamente do arquivo \texttt{projeto\_final\_equipe\_08\_Lab\_SD.xml} para um representante de cada papel arquitetural da malha WAN: o núcleo da Cloud (\texttt{Router-Cloud}), um setor OT com servidor DHCP (\texttt{Router-Norte}) e uma rede corporativa de TI (\texttt{Router-Admin}). As configurações integrais de todos os nove roteadores encontram-se preservadas em \texttt{projeto\_final/analise/}.
+Para concisão editorial, apresentam-se abaixo as configurações ativas (\texttt{running-config}) de um representante de cada papel arquitetural da malha WAN: o núcleo da Cloud (\texttt{Router-Cloud}), um setor OT com servidor DHCP (\texttt{Router-Norte}) e uma rede corporativa de TI (\texttt{Router-Admin}).
 
 \input{sections/tabelas/configs_representativas}
 
@@ -9,7 +9,7 @@ Para concisão editorial, apresentam-se abaixo as configurações ativas (\textt
 \section{TABELAS DE ROTEAMENTO (RIB) REPRESENTATIVAS}
 \label{app:rib}
 
-As Tabelas~\ref{tab:rib_cloud} e \ref{tab:rib_sul} exibem a Base de Informações de Roteamento (RIB) esperada, computada pelo algoritmo de Dijkstra com suporte a ECMP sobre o XML oficial, para os dois extremos topológicos do sistema: \texttt{Router-Cloud} (núcleo agregador) e \texttt{Router-Sul} (setor mais distante da Cloud, com balanceamento ECMP em múltiplos caminhos de igual custo). As RIBs dos demais sete roteadores constam na auditoria completa em \texttt{projeto\_final/analise/}.
+As Tabelas~\ref{tab:rib_cloud} e \ref{tab:rib_sul} exibem a Base de Informações de Roteamento (RIB) esperada, computada pelo algoritmo de Dijkstra com suporte a ECMP, para os dois extremos topológicos do sistema: \texttt{Router-Cloud} (núcleo agregador) e \texttt{Router-Sul} (setor mais distante da Cloud, com balanceamento ECMP em múltiplos caminhos de igual custo).
 
 \input{sections/tabelas/rib_resumo}
 
@@ -17,7 +17,7 @@ As Tabelas~\ref{tab:rib_cloud} e \ref{tab:rib_sul} exibem a Base de Informaçõe
 \section{TRECHOS DE COMUNICAÇÃO E COORDENAÇÃO NOS SCRIPTS}
 \label{app:scripts}
 
-Os trechos abaixo, extraídos diretamente de \texttt{projeto\_final/scripts/} (auditados com $100\%$ de paridade frente ao XML do \texttt{.pkt}), ilustram o plano de comunicação em sockets (\texttt{UDP 5001} e \texttt{TCP 5000} com reconexão automática no \texttt{SBC-Edge}) e a lógica de quórum, \textit{timeout} e agregação distribuída no \texttt{SBC-Central}.
+Os trechos abaixo ilustram o plano de comunicação em sockets (\texttt{UDP 5001} e \texttt{TCP 5000} com reconexão automática no \texttt{SBC-Edge}) e a lógica de quórum, \textit{timeout} e agregação distribuída no \texttt{SBC-Central}.
 
 \subsection*{Sockets UDP/TCP, Sirene Local e Reenvio (\texttt{sbc\_edge\_main.py})}
 \begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
