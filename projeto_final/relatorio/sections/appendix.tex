@@ -14,37 +14,41 @@ As Tabelas~\ref{tab:rib_cloud} e \ref{tab:rib_sul} exibem a Base de Informaçõe
 \input{sections/tabelas/rib_resumo}
 
 \newpage
-\section{TRECHOS-CHAVE DOS SCRIPTS PYTHON EMBARCADOS}
+\section{TRECHOS DE COMUNICAÇÃO E COORDENAÇÃO NOS SCRIPTS}
 \label{app:scripts}
 
-Os trechos abaixo, extraídos diretamente de \texttt{projeto\_final/scripts/} (auditados com $100\%$ de paridade frente ao XML do \texttt{.pkt}), documentam o núcleo algorítmico do treinamento local por \textit{backpropagation} no \texttt{SBC-Edge} e do fechamento de rodada \textit{FedAvg} ponderado no \texttt{SBC-Central}.
+Os trechos abaixo, extraídos diretamente de \texttt{projeto\_final/scripts/} (auditados com $100\%$ de paridade frente ao XML do \texttt{.pkt}), ilustram o plano de comunicação em sockets (\texttt{UDP 5001} e \texttt{TCP 5000} com reconexão automática no \texttt{SBC-Edge}) e a lógica de quórum, \textit{timeout} e agregação distribuída no \texttt{SBC-Central}.
 
-\subsection*{Treinamento Local e Envio de \texttt{UPDATE} (\texttt{sbc\_edge\_main.py})}
+\subsection*{Sockets UDP/TCP, Sirene Local e Reenvio (\texttt{sbc\_edge\_main.py})}
 \begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
-def treinar_amostra(x, y):
-    p, h = frente(pesos, x)
-    d2 = p - y
-    for j in range(N_H):
-        ds = d2 * pesos[48 + j] * (1.0 - h[j] * h[j])
-        pesos[48 + j] = pesos[48 + j] - TAXA_APRENDIZADO * d2 * h[j]
-        pesos[42 + j] = pesos[42 + j] - TAXA_APRENDIZADO * ds
-        for i in range(N_IN):
-            pesos[j * N_IN + i] = pesos[j * N_IN + i] - TAXA_APRENDIZADO * ds * x[i]
-    pesos[54] = pesos[54] - TAXA_APRENDIZADO * d2
+udp = UDPSocket()
+udp.onReceive(on_telemetria)       # recebe leituras do MCU-X na LAN
+udp.begin(5001)
 
-def iniciar_rodada():
-    global aguardando, ultima_msg, novas
-    treinar_local()
-    perda, acc = metricas()
-    lista = ["%.4f" % pesos[i] for i in range(N_PARAMS)]
-    ultima_msg = "UPDATE;%s;%d;%d;%s;%.4f;%.1f;%.1f,%.1f,%.1f" % (
-        SETOR, rodada, novas, ",".join(lista), perda, acc,
-        riscos[0], riscos[1], riscos[2])
-    novas = 0
-    aguardando = True
+cliente = TCPClient()
+cliente.onReceive(on_global)       # recebe GLOBAL;rodada;pesos do Central
+
+def enviar(msg):
+    if not cliente.connected():
+        cliente.connect(CENTRAL_IP, CENTRAL_PORTA)  # 10.0.0.10:5000 via OSPF
+    if cliente.connected():
+        cliente.send(msg)
+
+# Laco principal: dispara UPDATE a cada 12 leituras e reenvia a cada 3 s
+while True:
+    agora = uptime()
+    if not aguardando:
+        if novas >= MIN_AMOSTRAS:
+            iniciar_rodada()
+            ultimo_envio = agora
+            enviar(ultima_msg)
+    elif agora - ultimo_envio >= REENVIO_S:
+        ultimo_envio = agora
+        enviar(ultima_msg)
+    delay(500)
 \end{lstlisting}
 
-\subsection*{Agregação \textit{FedAvg} e Quórum (\texttt{sbc\_central\_main.py})}
+\subsection*{Quórum, Timeout e Agregação \textit{FedAvg} (\texttt{sbc\_central\_main.py})}
 \begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
 def fechar_rodada():
     global rodada, inicio_rodada, updates, modelo

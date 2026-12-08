@@ -7,7 +7,7 @@ Para assegurar fidelidade de $100\%$ entre a documentação técnica e a topolog
 
 \input{sections/tabelas/auditoria_estatica}
 
-Todas as verificações estruturais foram aprovadas sem erros ou conflitos: os 69 endereços IPv4 estáticos configurados (31 interfaces de roteador e 38 hosts estáticos) são mutuamente exclusivos; todos os gateways pertencem à respectiva sub-rede \texttt{/24}; os 95 enlaces físicos e GPIO estão marcados como funcionais; os 9 roteadores formam um grafo OSPF conexo em Área~0; e os 13 scripts Python embarcados nos dispositivos coincidem integralmente com os códigos-fonte de referência em \texttt{projeto\_final/scripts/}, incluindo a verificação de seis sementes LCG distintas nos MCUs e paridade dos parâmetros de rede e do modelo neural (\texttt{CENTRAL\_IP = "10.0.0.10"}, \texttt{PORTA\_EDGE = 5001}, \texttt{CENTRAL\_PORTA = 5000}, \texttt{QUORUM = 4}, \texttt{N\_PARAMS = 55}).
+Todas as verificações estruturais foram aprovadas sem erros ou conflitos: os 69 endereços IPv4 estáticos configurados (31 interfaces de roteador e 38 hosts estáticos) são mutuamente exclusivos; todos os gateways pertencem à respectiva sub-rede \texttt{/24}; os 95 enlaces físicos e GPIO estão marcados como funcionais; os 9 roteadores formam um grafo OSPF conexo em Área~0; e os 13 scripts Python embarcados nos dispositivos coincidem integralmente com os códigos-fonte de referência em \texttt{projeto\_final/scripts/}, confirmando paridade dos parâmetros de comunicação e coordenação (\texttt{CENTRAL\_IP = "10.0.0.10"}, \texttt{PORTA\_EDGE = 5001}, \texttt{CENTRAL\_PORTA = 5000}, \texttt{QUORUM = 4}, \texttt{N\_PARAMS = 55}).
 
 \subsection{Análise Teórica de Resiliência e Tolerância a Falhas}
 

@@ -7,9 +7,9 @@
     arr/.style={-{Stealth[length=2.6mm]}, very thick, color=#1},
     albl/.style={font=\sffamily\scriptsize, align=center, fill=white, inner sep=2pt}
 ]
-    \node[stage=cyan]           (s1) at (0, 0)    {\textbf{1. Coleta (MCU)}\\[5pt]4 sensores + 3 zonas\\1 leitura/s (IID, 20\% anom.)\\Potenciômetros A0--A3\\(estresse até $+40$)};
-    \node[stage=green!65!black] (s2) at (5.5, 0)  {\textbf{2. Borda (SBC-Edge)}\\[5pt]Inferência local imediata\\Sirene D0 se risco $>70\%$\\Buffer 45 · Treino MLP\\(12 amostras, 3 épocas)};
-    \node[stage=purple]         (s3) at (11.8, 0) {\textbf{3. Núcleo (SBC-Central)}\\[5pt]Quórum 4/6 ou Timeout 20 s\\Descarta rodada antiga\\FedAvg ponderado ($\sum n_k w_k$)\\Teste fixo (90 amostras)};
+    \node[stage=cyan]           (s1) at (0, 0)    {\textbf{1. Coleta (MCU)}\\[5pt]4 sensores + 3 zonas\\1 leitura/s (em rodízio)\\Potenciômetros A0--A3\\(estresse manual $+40$)};
+    \node[stage=green!65!black] (s2) at (5.5, 0)  {\textbf{2. Borda (SBC-Edge)}\\[5pt]Inferência local imediata\\Sirene D0 se risco $>70\%$\\Atualiza modelo local\\(a cada 12 leituras)};
+    \node[stage=purple]         (s3) at (11.8, 0) {\textbf{3. Núcleo (SBC-Central)}\\[5pt]Quórum 4/6 ou Timeout 20 s\\Descarta rodada antiga\\Média ponderada FedAvg\\Histórico de 10 rodadas};
     \node[stage=orange!90!black](s4) at (17.3, 0) {\textbf{4. Observabilidade}\\[5pt]Painel HTTP (:80) sem JS\\Recarga \texttt{meta refresh} (3 s)\\Server-Web (\texttt{.30}) \texttt{iframe}\\PCs, IHMs e Smartphones};
 
     % Fluxo principal
@@ -18,9 +18,9 @@
     \draw[arr=blue!75!black] ([yshift=-16pt]s3.west) -- node[albl, below=4pt] {\texttt{GLOBAL} (rodada $r{+}1$)\\(reenvio a cada 3 s)} ([yshift=-16pt]s2.east);
     \draw[arr=orange!85!black] (s3.east) -- node[albl, above=4pt] {\textbf{HTTP 80}\\HTML/barras} (s4.west);
 
-    % Destaque de privacidade e autonomia (posicionadas bem abaixo das caixas)
+    % Destaque de privacidade e autonomia
     \node[draw=green!60!black, dashed, rounded corners=4pt, fill=green!5, font=\sffamily\scriptsize, align=center, text width=8.2cm, inner sep=5pt] at (2.75, -3.35)
-        {\textbf{Privacidade e Autonomia na Borda:} dados brutos nunca deixam o setor; a sirene D0 atua mesmo em partição WAN.};
+        {\textbf{Localidade e Autonomia na Borda:} dados brutos nunca deixam o setor; a sirene D0 atua mesmo em partição WAN.};
 
     \node[draw=purple!70!black, dashed, rounded corners=4pt, fill=purple!5, font=\sffamily\scriptsize, align=center, text width=8.2cm, inner sep=5pt] at (14.55, -3.35)
         {\textbf{Tolerância a Atrasos/Falhas:} quórum 4/6 evita travamento por \textit{stragglers} (Sul a 4 saltos) e setores \texttt{OFFLINE} ($>30$ s).};
