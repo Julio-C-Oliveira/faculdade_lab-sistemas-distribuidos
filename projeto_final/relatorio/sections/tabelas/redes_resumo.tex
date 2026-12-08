@@ -1,0 +1,41 @@
+\begin{table}[H]
+\centering
+\caption{Plano de endereçamento das 9 sub-redes LAN (/24) da planta industrial.}
+\label{tab:redes_lan}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l c l p{4.6cm}@{}}
+\toprule
+\textbf{Domínio / Rede} & \textbf{Sub-rede} & \textbf{GW} & \textbf{Wi-Fi / DHCP} & \textbf{Principais Dispositivos} \\
+\midrule
+Setor Norte (OT) & \texttt{192.168.10.0/24} & \texttt{.1} & FL-NORTE (DHCP .100+) & SBC-Edge .2, MCU .10, PC-IHM .20, AP, 2 PDA, Sirene, 4 Pot. \\
+Setor Sul (OT) & \texttt{192.168.20.0/24} & \texttt{.1} & FL-SUL (DHCP .100+) & SBC-Edge .2, MCU .10, PC-IHM .20, AP, 2 PDA, Sirene, 4 Pot. \\
+Setor Leste (OT) & \texttt{192.168.30.0/24} & \texttt{.1} & FL-LESTE (DHCP .100+) & SBC-Edge .2, MCU .10, PC-IHM .20, AP, 2 PDA, Sirene, 4 Pot. \\
+Setor Oeste (OT) & \texttt{192.168.40.0/24} & \texttt{.1} & FL-OESTE (DHCP .100+) & SBC-Edge .2, MCU .10, PC-IHM .20, AP, 2 PDA, Sirene, 4 Pot. \\
+Setor Nordeste (OT) & \texttt{192.168.50.0/24} & \texttt{.1} & FL-NORDESTE (DHCP .100+) & SBC-Edge .2, MCU .10, PC-IHM .20, AP, 2 PDA, Sirene, 4 Pot. \\
+Setor Sudoeste (OT) & \texttt{192.168.60.0/24} & \texttt{.1} & FL-SUDOESTE (DHCP .100+) & SBC-Edge .2, MCU .10, PC-IHM .20, AP, 2 PDA, Sirene, 4 Pot. \\
+Cloud (Núcleo FL) & \texttt{10.0.0.0/24} & \texttt{.1} & Estático (sem DHCP) & SBC-Central .10, PC-Monitor .20, PC-Operador .21, Server-Web .30 \\
+Administração (TI) & \texttt{192.168.100.0/24} & \texttt{.1} & ADMIN-WIFI (DHCP .100+) & Server-Arq .10, Printer .20, 4 PCs (.31--.34), 2 Laptops (.41--.42), AP, 2 PDA \\
+Engenharia/Manut. (TI) & \texttt{192.168.110.0/24} & \texttt{.1} & Estático (sem Wi-Fi) & Server-Manut .10, Printer .20, 4 PCs (.31--.34), 2 Laptops (.41--.42) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Enlaces WAN ponto a ponto (/30) da malha OSPF Área 0 (todos GigabitEthernet, custo 1).}
+\label{tab:enlaces_wan}
+\footnotesize
+\begin{tabular}{@{}l l l | l l l@{}}
+\toprule
+\textbf{Sub-rede WAN} & \textbf{Ponta A (.1)} & \textbf{Ponta B (.2)} & \textbf{Sub-rede WAN} & \textbf{Ponta A (.1)} & \textbf{Ponta B (.2)} \\
+\midrule
+\texttt{172.16.0.0/30} & Oeste (Gi1/0) & Norte (Gi1/0) & \texttt{172.16.0.24/30} & Norte (Gi3/0) & Cloud (Gi1/0) \\
+\texttt{172.16.0.4/30} & Norte (Gi2/0) & Nordeste (Gi1/0) & \texttt{172.16.0.28/30} & Cloud (Gi2/0) & Admin (Gi1/0) \\
+\texttt{172.16.0.8/30} & Sudoeste (Gi1/0) & Sul (Gi1/0) & \texttt{172.16.0.32/30} & Cloud (Gi3/0) & Eng (Gi1/0) \\
+\texttt{172.16.0.12/30} & Sul (Gi2/0) & Leste (Gi1/0) & \texttt{172.16.0.36/30} & Admin (Gi2/0) & Oeste (Gi3/0) \\
+\texttt{172.16.0.16/30} & Oeste (Gi2/0) & Sudoeste (Gi2/0) & \texttt{172.16.0.40/30} & Eng (Gi2/0) & Nordeste (Gi3/0) \\
+\texttt{172.16.0.20/30} & Nordeste (Gi2/0) & Leste (Gi2/0) &  & &  \\
+\bottomrule
+\end{tabular}
+\end{table}

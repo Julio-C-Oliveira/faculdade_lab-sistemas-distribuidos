@@ -1,0 +1,46 @@
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\footnotesize,
+    rbox/.style={rectangle, rounded corners=5pt, draw=#1!75!black, fill=#1!12, thick, minimum width=3.1cm, minimum height=1.35cm, align=center},
+    wan/.style={very thick, color=purple!70!black},
+    wlbl/.style={font=\ttfamily\tiny, fill=white, inner sep=1.5pt, rounded corners=2pt, text=purple!80!black}
+]
+    % Linha superior: OT
+    \node[rbox=magenta] (oeste)    at (0, 5.2)   {\textbf{Router-Oeste}\\\texttt{192.168.40.0/24}\\{\scriptsize 2 saltos (2 ECMP)}};
+    \node[rbox=blue]    (norte)    at (6.2, 5.2) {\textbf{Router-Norte}\\\texttt{192.168.10.0/24}\\{\scriptsize 1 salto até Cloud}};
+    \node[rbox=cyan]    (nordeste) at (12.4, 5.2){\textbf{Router-Nordeste}\\\texttt{192.168.50.0/24}\\{\scriptsize 2 saltos (2 ECMP)}};
+
+    % Linha central: TI + Cloud
+    \node[rbox=gray]    (admin)    at (1.9, 2.6)  {\textbf{Router-Admin (TI)}\\\texttt{192.168.100.0/24}\\{\scriptsize 1 salto · DHCP}};
+    \node[rbox=orange]  (cloud)    at (6.2, 2.6)  {\textbf{Router-Cloud (FL)}\\\texttt{10.0.0.0/24}\\{\scriptsize SBC-Central \texttt{.10}}};
+    \node[rbox=teal]    (eng)      at (10.5, 2.6) {\textbf{Router-Eng (TI)}\\\texttt{192.168.110.0/24}\\{\scriptsize 1 salto · Estático}};
+
+    % Linha inferior: OT
+    \node[rbox=lime!80!black] (sudoeste) at (0, 0)    {\textbf{Router-Sudoeste}\\\texttt{192.168.60.0/24}\\{\scriptsize 3 saltos (2 ECMP)}};
+    \node[rbox=green!70!black](sul)      at (6.2, 0)  {\textbf{Router-Sul}\\\texttt{192.168.20.0/24}\\{\scriptsize 4 saltos (4 ECMP)}};
+    \node[rbox=orange!90!red] (leste)    at (12.4, 0) {\textbf{Router-Leste}\\\texttt{192.168.30.0/24}\\{\scriptsize 3 saltos (2 ECMP)}};
+
+    % Anel externo dos setores OT
+    \draw[wan] (oeste) -- node[wlbl] {.0/30} (norte);
+    \draw[wan] (norte) -- node[wlbl] {.4/30} (nordeste);
+    \draw[wan] (oeste) -- node[wlbl, pos=0.52] {.16/30} (sudoeste);
+    \draw[wan] (nordeste) -- node[wlbl, pos=0.52] {.20/30} (leste);
+    \draw[wan] (sudoeste) -- node[wlbl] {.8/30} (sul);
+    \draw[wan] (sul) -- node[wlbl] {.12/30} (leste);
+
+    % Enlaces centrais (Cloud e TI)
+    \draw[wan] (norte) -- node[wlbl] {.24/30} (cloud);
+    \draw[wan] (admin) -- node[wlbl] {.28/30} (cloud);
+    \draw[wan] (cloud) -- node[wlbl] {.32/30} (eng);
+    \draw[wan] (oeste) -- node[wlbl, pos=0.48] {.36/30} (admin);
+    \draw[wan] (nordeste) -- node[wlbl, pos=0.48] {.40/30} (eng);
+
+    % Anotação da ausência intencional de enlace Sul--Cloud
+    \draw[dashed, gray!70, thick] (cloud.south) -- node[fill=white, font=\sffamily\tiny, text=gray!80!black] {Sem enlace direto (straggler topológico)} (sul.north);
+\end{tikzpicture}%
+}
+\caption{Malha WAN OSPFv2 (Área 0) composta por 9 roteadores e 11 enlaces ponto a ponto \texttt{172.16.0.x/30} (todos GigabitEthernet, custo 1), destacando a distância em saltos e a multiplicidade de caminhos ECMP até a Cloud (\texttt{10.0.0.0/24}).}
+\label{fig:malha_ospf}
+\end{figure}

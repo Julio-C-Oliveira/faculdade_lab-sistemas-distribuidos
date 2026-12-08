@@ -1,0 +1,22 @@
+\begin{table}[H]
+\centering
+\caption{Matriz de distâncias OSPF até a Cloud (\texttt{10.0.0.0/24}): operação nominal, balanceamento ECMP e failover WAN.}
+\label{tab:matriz_ospf}
+\footnotesize
+\begin{tabular}{@{}l c c c l c c@{}}
+\toprule
+\textbf{Origem} & \textbf{Saltos} & \textbf{Custo} & \textbf{ECMP} & \textbf{Próximo(s) Salto(s) Nominal(is)} & \textbf{Corte 1*} & \textbf{Corte 2**} \\
+\midrule
+Norte & 1 & 2 & 1 & Cloud & 3 s. & 3 s. \\
+Oeste & 2 & 3 & 2 & Norte, Admin & 2 s. & 4 s. \\
+Nordeste & 2 & 3 & 2 & Norte, Eng & 2 s. & 2 s. \\
+Sudoeste & 3 & 4 & 2 & Oeste & 3 s. & 5 s. \\
+Leste & 3 & 4 & 2 & Nordeste & 3 s. & 3 s. \\
+Sul & 4 & 5 & 4 & Sudoeste, Leste & 4 s. & 4 s. \\
+Admin & 1 & 2 & 1 & Cloud & 1 s. & 5 s. \\
+Eng & 1 & 2 & 1 & Cloud & 1 s. & 1 s. \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\scriptsize *Corte 1: queda do enlace \texttt{Norte--Cloud}. **Corte 2: queda simultânea de \texttt{Norte--Cloud} e \texttt{Admin--Cloud} (acesso mantido via \texttt{Eng--Cloud}).}
+\end{table}

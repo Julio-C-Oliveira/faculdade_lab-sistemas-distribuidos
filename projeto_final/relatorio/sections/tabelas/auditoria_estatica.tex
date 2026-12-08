@@ -1,0 +1,19 @@
+\begin{table}[H]
+\centering
+\caption{Resultados da auditoria estática automatizada executada sobre \texttt{projeto\_final\_equipe\_08\_Lab\_SD.xml}.}
+\label{tab:auditoria_estatica}
+\footnotesize
+\begin{tabular}{@{}l p{7.0cm} c@{}}
+\toprule
+\textbf{Verificação} & \textbf{Evidência Extraída do XML} & \textbf{Status} \\
+\midrule
+Unicidade de hostnames & 107 dispositivos ativos (+1 PDD = 108 nós) & \textbf{APROVADO} \\
+Unicidade de endereços IPv4 estáticos & 69 endereços IPv4 únicos configurados & \textbf{APROVADO} \\
+Coerência de IP, máscara e gateway & 38 hosts estáticos verificados (SBC, MCU, PC, Laptop, Server, Printer) & \textbf{APROVADO} \\
+Conectividade da malha OSPF (Área 0) & 9/9 roteadores alcançáveis via 11 enlaces /30 & \textbf{APROVADO} \\
+Pools DHCP (.100+) e cobertura Wi-Fi & 7 pools DHCP (exclusão .1–.99), 7 APs e 14 smartphones & \textbf{APROVADO} \\
+Integridade física dos enlaces & 95 enlaces totais (95 funcionais) & \textbf{APROVADO} \\
+Paridade dos scripts Python embarcados & 1 SBC-Central + 6/6 SBC-Edge + 6/6 MCUs (6 sementes distintas) & \textbf{APROVADO} \\
+\bottomrule
+\end{tabular}
+\end{table}

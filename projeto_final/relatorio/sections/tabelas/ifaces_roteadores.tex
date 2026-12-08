@@ -1,0 +1,22 @@
+\begin{table}[H]
+\centering
+\caption{Interfaces IPv4, \textit{Router-ID} OSPF e pools DHCP configurados nos 9 roteadores.}
+\label{tab:ifaces_roteadores}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l c l p{5.6cm} l@{}}
+\toprule
+\textbf{Roteador} & \textbf{Router-ID} & \textbf{LAN (Gi0/0)} & \textbf{Interfaces WAN (/30)} & \textbf{Pool DHCP} \\
+\midrule
+\texttt{Router-Cloud} & \texttt{1.1.1.7} & \texttt{10.0.0.1/24} & Gi1/0: \texttt{172.16.0.26}; Gi2/0: \texttt{172.16.0.29}; Gi3/0: \texttt{172.16.0.33} & — \\
+\texttt{Router-Norte} & \texttt{1.1.1.2} & \texttt{192.168.10.1/24} & Gi1/0: \texttt{172.16.0.2}; Gi2/0: \texttt{172.16.0.5}; Gi3/0: \texttt{172.16.0.25} & LAN-NORTE \\
+\texttt{Router-Oeste} & \texttt{1.1.1.1} & \texttt{192.168.40.1/24} & Gi1/0: \texttt{172.16.0.1}; Gi2/0: \texttt{172.16.0.17}; Gi3/0: \texttt{172.16.0.38} & LAN-OESTE \\
+\texttt{Router-Nordeste} & \texttt{1.1.1.3} & \texttt{192.168.50.1/24} & Gi1/0: \texttt{172.16.0.6}; Gi2/0: \texttt{172.16.0.21}; Gi3/0: \texttt{172.16.0.42} & LAN-NORDESTE \\
+\texttt{Router-Sudoeste} & \texttt{1.1.1.4} & \texttt{192.168.60.1/24} & Gi1/0: \texttt{172.16.0.9}; Gi2/0: \texttt{172.16.0.18} & LAN-SUDOESTE \\
+\texttt{Router-Leste} & \texttt{1.1.1.6} & \texttt{192.168.30.1/24} & Gi1/0: \texttt{172.16.0.14}; Gi2/0: \texttt{172.16.0.22} & LAN-LESTE \\
+\texttt{Router-Sul} & \texttt{1.1.1.5} & \texttt{192.168.20.1/24} & Gi1/0: \texttt{172.16.0.10}; Gi2/0: \texttt{172.16.0.13} & LAN-SUL \\
+\texttt{Router-Admin} & \texttt{1.1.1.8} & \texttt{192.168.100.1/24} & Gi1/0: \texttt{172.16.0.30}; Gi2/0: \texttt{172.16.0.37} & LAN-ADMIN \\
+\texttt{Router-Eng} & \texttt{1.1.1.9} & \texttt{192.168.110.1/24} & Gi1/0: \texttt{172.16.0.34}; Gi2/0: \texttt{172.16.0.41} & — \\
+\bottomrule
+\end{tabular}
+\end{table}

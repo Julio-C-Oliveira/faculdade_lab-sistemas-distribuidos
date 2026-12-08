@@ -1,0 +1,94 @@
+\subsection*{Router-Cloud — Núcleo da Cloud (sem DHCP, 3 enlaces WAN)}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize, frame=single, breaklines=true]
+version 12.2
+hostname Router-Cloud
+no ip cef
+no ipv6 cef
+interface GigabitEthernet0/0
+ ip address 10.0.0.1 255.255.255.0
+interface GigabitEthernet1/0
+ ip address 172.16.0.26 255.255.255.252
+interface GigabitEthernet2/0
+ ip address 172.16.0.29 255.255.255.252
+interface GigabitEthernet3/0
+ ip address 172.16.0.33 255.255.255.252
+router ospf 1
+ router-id 1.1.1.7
+ log-adjacency-changes
+ passive-interface GigabitEthernet0/0
+ network 10.0.0.0 0.0.0.255 area 0
+ network 172.16.0.24 0.0.0.3 area 0
+ network 172.16.0.28 0.0.0.3 area 0
+ network 172.16.0.32 0.0.0.3 area 0
+ip classless
+line con 0
+line aux 0
+line vty 0 4
+ login
+end
+\end{lstlisting}
+
+\subsection*{Router-Norte — Setor OT representativo (DHCP LAN-NORTE, 3 enlaces WAN)}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize, frame=single, breaklines=true]
+version 12.2
+hostname Router-Norte
+ip dhcp excluded-address 192.168.10.1 192.168.10.99
+ip dhcp pool LAN-NORTE
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+no ip cef
+no ipv6 cef
+interface GigabitEthernet0/0
+ ip address 192.168.10.1 255.255.255.0
+interface GigabitEthernet1/0
+ ip address 172.16.0.2 255.255.255.252
+interface GigabitEthernet2/0
+ ip address 172.16.0.5 255.255.255.252
+interface GigabitEthernet3/0
+ ip address 172.16.0.25 255.255.255.252
+router ospf 1
+ router-id 1.1.1.2
+ log-adjacency-changes
+ passive-interface GigabitEthernet0/0
+ network 192.168.10.0 0.0.0.255 area 0
+ network 172.16.0.0 0.0.0.3 area 0
+ network 172.16.0.4 0.0.0.3 area 0
+ network 172.16.0.24 0.0.0.3 area 0
+ip classless
+line con 0
+line aux 0
+line vty 0 4
+ login
+end
+\end{lstlisting}
+
+\subsection*{Router-Admin — Rede de TI representativa (DHCP LAN-ADMIN, 2 enlaces WAN)}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize, frame=single, breaklines=true]
+version 12.2
+hostname Router-Admin
+ip dhcp excluded-address 192.168.100.1 192.168.100.99
+ip dhcp pool LAN-ADMIN
+ network 192.168.100.0 255.255.255.0
+ default-router 192.168.100.1
+no ip cef
+no ipv6 cef
+interface GigabitEthernet0/0
+ ip address 192.168.100.1 255.255.255.0
+interface GigabitEthernet1/0
+ ip address 172.16.0.30 255.255.255.252
+interface GigabitEthernet2/0
+ ip address 172.16.0.37 255.255.255.252
+router ospf 1
+ router-id 1.1.1.8
+ log-adjacency-changes
+ passive-interface GigabitEthernet0/0
+ network 192.168.100.0 0.0.0.255 area 0
+ network 172.16.0.28 0.0.0.3 area 0
+ network 172.16.0.36 0.0.0.3 area 0
+ip classless
+line con 0
+line aux 0
+line vty 0 4
+ login
+end
+\end{lstlisting}

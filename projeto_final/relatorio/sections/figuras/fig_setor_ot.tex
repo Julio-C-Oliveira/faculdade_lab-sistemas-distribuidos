@@ -1,0 +1,55 @@
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\footnotesize,
+    dev/.style={rectangle, rounded corners=4pt, draw=#1!75!black, fill=#1!12, thick, minimum width=2.55cm, minimum height=0.95cm, align=center},
+    iot/.style={rectangle, rounded corners=3pt, draw=red!70!black, fill=red!8, thick, minimum width=1.65cm, minimum height=0.72cm, align=center, font=\sffamily\scriptsize},
+    eth/.style={thick, color=blue!60!black},
+    gpio/.style={thick, dashed, color=orange!80!black},
+    wifi/.style={thick, dotted, color=teal!80!black}
+]
+    % Topo: Roteador e Switch
+    \node[dev=purple, minimum width=3.4cm] (router) at (5.5, 5.4) {\textbf{Router-X} (OSPF + DHCP)\\\texttt{192.168.X.1/24} (Gi0/0 passive)};
+    \node[dev=blue, minimum width=3.4cm]   (sw)     at (5.5, 3.8) {\textbf{Switch-X} (Cisco 2960)\\Gi0/1 (uplink) · Fa0/1--Fa0/4};
+
+    % Dispositivos ligados ao Switch
+    \node[dev=orange] (ap)  at (0.6, 1.9)  {\textbf{AP-X}\\SSID \texttt{FL-X}};
+    \node[dev=gray]   (ihm) at (3.8, 1.9)  {\textbf{PC-IHM-X}\\\texttt{.20} (HTTP painel)};
+    \node[dev=green!60!black] (sbc) at (7.3, 1.9) {\textbf{SBC-Edge-X}\\\texttt{.2} (MLP 7--6--1)};
+    \node[dev=cyan!80!black]  (mcu) at (11.1, 1.9){\textbf{MCU-X}\\\texttt{.10} (UDP 5001)};
+
+    % Periféricos Wi-Fi e IoT
+    \node[dev=orange, fill=yellow!15, minimum width=2.2cm, minimum height=0.75cm] (pda1) at (-0.4, 0.2) {\scriptsize\textbf{Smartphone-1}\\\tiny DHCP \texttt{.100+}};
+    \node[dev=orange, fill=yellow!15, minimum width=2.2cm, minimum height=0.75cm] (pda2) at (2.1, 0.2)  {\scriptsize\textbf{Smartphone-2}\\\tiny DHCP \texttt{.100+}};
+
+    \node[iot, minimum width=2.2cm] (sir) at (7.3, 0.2) {\textbf{Sirene-X}\\Pino \texttt{D0} ($>70\%$)};
+
+    \node[iot] (p0) at (9.5, -0.1)  {\textbf{Pot. A0}\\Temp.};
+    \node[iot] (p1) at (11.3, -0.1) {\textbf{Pot. A1}\\Vib.};
+    \node[iot] (p2) at (13.1, -0.1) {\textbf{Pot. A2}\\Press.};
+    \node[iot] (p3) at (11.3, -1.1) {\textbf{Pot. A3}\\Corr.};
+
+    % Conexões Ethernet
+    \draw[eth] (router) -- node[right, font=\ttfamily\tiny] {Gi0/0 $\leftrightarrow$ Gi0/1} (sw);
+    \draw[eth] (sw) -- node[above left, font=\ttfamily\tiny] {Fa0/3} (ap);
+    \draw[eth] (sw) -- node[left, font=\ttfamily\tiny] {Fa0/4} (ihm);
+    \draw[eth] (sw) -- node[left, font=\ttfamily\tiny] {Fa0/1} (sbc);
+    \draw[eth] (sw) -- node[below left, font=\ttfamily\tiny, pos=0.62] {Fa0/2} (mcu);
+
+    % Conexões Wi-Fi e GPIO
+    \draw[wifi] (ap) -- (pda1);
+    \draw[wifi] (ap) -- (pda2);
+    \draw[gpio, -{Stealth[length=2.2mm]}] (sbc) -- node[right, font=\sffamily\tiny] {Digital D0} (sir);
+    \draw[gpio] (mcu) -- (p0);
+    \draw[gpio] (mcu) -- (p1);
+    \draw[gpio] (mcu) -- (p2);
+    \draw[gpio] (mcu.south) to[out=-60, in=15] (p3.east);
+
+    % Fluxo lógico UDP interno
+    \draw[-{Stealth[length=2.2mm]}, thick, color=teal!80!black, bend right=34] (mcu.north east) to node[above, font=\sffamily\tiny, fill=white, inner sep=1.5pt] {Telemetria UDP 5001 (1 Hz)} (sbc.north east);
+\end{tikzpicture}%
+}
+\caption{Arquitetura interna padronizada e replicada nos 6 setores OT (\texttt{X} $\in$ \{Norte, Sul, Leste, Oeste, Nordeste, Sudoeste\}), ilustrando os enlaces Ethernet comutados, o acesso sem fio DHCP, a telemetria UDP local e os periféricos IoT em GPIO.}
+\label{fig:setor_ot}
+\end{figure}

@@ -1,0 +1,110 @@
+\documentclass[a4paper, 12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage[lmargin=3cm, tmargin=3cm, rmargin=2cm, bmargin=2cm]{geometry}
+\usepackage[portuguese, ruled, linesnumbered]{algorithm2e}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, backgrounds, calc}
+
+\usepackage[hypertexnames=false]{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    filecolor=magenta,
+    urlcolor=cyan!70!black,
+    pdftitle={Projeto Final - Aprendizado Federado em Planta Industrial - Lab. SD (UFPA - Equipe 08)},
+    pdfauthor={Júlio Costa Oliveira; Luiz Gabriel Santos Moreira},
+}
+
+\renewcommand{\labelitemii}{$\circ$}
+\setlength{\emergencystretch}{3em}
+
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    columns=flexible,
+    backgroundcolor=\color{gray!6},
+    frame=single,
+    rulecolor=\color{gray!40},
+    numbers=none,
+    showstringspaces=false,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'\i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+             {â}{{\^a}}1 {ê}{{\^e}}1 {ô}{{\^o}}1 {ã}{{\~a}}1 {õ}{{\~o}}1
+             {ç}{{\c{c}}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1
+             {Ú}{{\'U}}1 {Ç}{{\c{C}}}1
+}
+
+\begin{document}
+
+% ==================== CAPA PADRÃO UFPA ====================
+\thispagestyle{empty}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=4cm]{pics/Logo_UFPA.png}
+\end{figure}
+
+\begin{center}
+\textbf{Universidade Federal do Pará}\\
+\textbf{Instituto de Ciências Exatas e Naturais}\\
+\textbf{Faculdade de Ciências da Computação}\\
+\textbf{Laboratório de Sistemas Distribuídos}
+\end{center}
+
+\vspace{1.2cm}
+
+\begin{center}
+{\Large \textbf{Projeto Final}}\\[0.4cm]
+{\large \textbf{Aprendizado Federado (\textit{FedAvg}) em uma Planta Industrial Multi-Setor sobre Malha OSPF}}
+\end{center}
+
+\vspace{1.2cm}
+
+\begin{flushleft}
+\textbf{Equipe:} Equipe 08\\[0.3cm]
+\textbf{Discentes:}
+\begin{itemize}[itemsep=0px, label=-]
+    \item Júlio Costa Oliveira
+    \item Luiz Gabriel Santos Moreira
+\end{itemize}
+\textbf{Matrículas:}
+\begin{itemize}[itemsep=0px, label=-]
+    \item 202104940025
+    \item 202304940001
+\end{itemize}
+\textbf{Arquivo de Topologia:} \texttt{projeto\_final\_equipe\_08\_Lab\_SD.pkt}\\
+\textbf{Data:} \today
+\end{flushleft}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ==================== SEÇÕES PRINCIPAIS ====================
+\input{sections/introduction}
+\input{sections/network_architecture}
+\input{sections/federated_learning}
+\input{sections/validation}
+\input{sections/conclusion}
+
+% ==================== APÊNDICES ====================
+\newpage
+\appendix
+\input{sections/appendix}
+
+% ==================== REFERÊNCIAS ====================
+\newpage
+\input{sections/references}
+
+\end{document}

@@ -1,0 +1,134 @@
+\section{SISTEMA DISTRIBUÍDO DE APRENDIZADO FEDERADO}
+\label{sec:aprendizado_federado}
+
+\subsection{Domínio Industrial, Zonas Produtivas e Geração de Telemetria}
+
+Cada um dos seis setores de produção replica o monitoramento de três zonas operacionais distintas: \textbf{Fornalha} (zona~0, caracterizada por temperatura nominal elevada), \textbf{Prensa} (zona~1, caracterizada por vibração e pressão hidráulica altas) e \textbf{Resfriamento} (zona~2, caracterizada por baixa temperatura e baixa corrente elétrica). A Figura~\ref{fig:zonas_industriais} ilustra as três zonas monitoradas, enquanto a Tabela~\ref{tab:zonas_nominais} apresenta o vetor nominal de cada sensor (escala de $0$ a $100$) embutido nos scripts dos MCUs e do conjunto de teste global do \texttt{SBC-Central}.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.82\textwidth]{pics/fornalha.png}
+        \caption{Zona 0: Fornalha}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.82\textwidth]{pics/prensa.png}
+        \caption{Zona 1: Prensa}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.30\textwidth}
+        \centering
+        \includegraphics[width=0.82\textwidth]{pics/resfriamento.png}
+        \caption{Zona 2: Resfriamento}
+    \end{subfigure}
+    \caption{As três zonas industriais replicadas em todos os seis setores OT da planta (\texttt{fornalha.png}, \texttt{prensa.png} e \texttt{resfriamento.png}).}
+    \label{fig:zonas_industriais}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Perfis nominais de operação (escala $0$--$100$) das três zonas monitoradas em cada setor OT.}
+\label{tab:zonas_nominais}
+\footnotesize
+\begin{tabular}{@{}c l l c c c c@{}}
+\toprule
+\textbf{ID ($z$)} & \textbf{Zona} & \textbf{Processo Físico} & \textbf{Temp.} & \textbf{Vib.} & \textbf{Press.} & \textbf{Corr.} \\
+\midrule
+0 & Fornalha     & Aquecimento do material           & 62{,}0 & 28{,}0 & 38{,}0 & 48{,}0 \\
+1 & Prensa       & Conformação hidráulica            & 38{,}0 & 57{,}0 & 68{,}0 & 62{,}0 \\
+2 & Resfriamento & Troca térmica controlada          & 28{,}0 & 22{,}0 & 48{,}0 & 32{,}0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Em cada setor, o microcontrolador \texttt{MCU-X} executa \texttt{mcu\_main.py} produzindo uma leitura por segundo ($1\text{ Hz}$) em rodízio cíclico entre as três zonas ($z \in \{0,1,2\}$, de modo que cada zona é amostrada a cada $3\text{ s}$). Para garantir reprodutibilidade sem depender de bibliotecas externas ausentes no Python embarcado do Packet Tracer, a geração estocástica usa um gerador congruente linear (LCG) determinístico $s_{t+1} = (1103515245\,s_t + 12345) \bmod 2^{31}$ com \textbf{semente distinta por setor}, gerando dados sintéticos independentes e identicamente distribuídos (\textbf{IID}) com ruído uniforme em $[-7{,}0;\, +7{,}0]$ em torno do vetor nominal $\mu_z$.
+
+Com probabilidade de $20\%$, o MCU injeta uma dentre três classes de anomalia: sobrecarga térmica/pressão ($+22$ a $+36$ em temperatura e $+20$ a $+32$ em pressão), falha mecânica/elétrica ($+26$ a $+38$ em vibração e $+20$ a $+32$ em corrente) ou deriva global moderada ($+10$ a $+14$ nos quatro sensores). Além disso, o operador pode interagir em tempo real girando os \textbf{quatro potenciômetros analógicos (\texttt{A0}--\texttt{A3})}, que somam até $+40{,}0$ unidades ao sensor correspondente via $\Delta_k = \text{analogRead}(k) \cdot 40{,}0 / 1023{,}0$. A amostra final $x_{\text{bruto}} = (t, v, p, c)$ é truncada em $[0, 100]$ e rotulada como anomalia ($y = 1$) segundo a regra determinística de desvios $\Delta = x_{\text{bruto}} - \mu_z$:
+\begin{equation}
+    y(z, x_{\text{bruto}}) = 1 \iff
+    \left(0{,}4\,\Delta_t + 0{,}2\,\Delta_v + 0{,}2\,\Delta_p + 0{,}2\,\Delta_c > 9{,}0\right)
+    \;\lor\; (\Delta_t > 16 \land \Delta_p > 16)
+    \;\lor\; (\Delta_v > 18 \land \Delta_c > 18).
+    \label{eq:rotulo_anomalia}
+\end{equation}
+
+\subsection{Arquitetura do Modelo Neural (MLP $7 \rightarrow 6 \rightarrow 1$)}
+
+Por conta das limitações do interpretador Python do Packet Tracer (ausência de \texttt{numpy} ou \textit{frameworks} de aprendizado profundo), o classificador de anomalias foi implementado do zero em Python puro tanto nos seis clientes \texttt{SBC-Edge} quanto no agregador \texttt{SBC-Central}. Trata-se de um Perceptron Multicamadas (MLP) compacto composto por $N_{\text{in}} = 7$ entradas, $N_h = 6$ neurônios ocultos com ativação $\tanh$ e $1$ neurônio de saída sigmoide:
+
+\begin{itemize}[itemsep=2pt]
+    \item \textbf{Vetor de entrada $x \in \mathbb{R}^7$:} quatro sensores normalizados em $[0,1]$ concatenados à codificação \textit{one-hot} da zona produtiva:
+    \[
+        x = \left[\frac{t}{100},\; \frac{v}{100},\; \frac{p}{100},\; \frac{c}{100},\; \mathbb{I}(z{=}0),\; \mathbb{I}(z{=}1),\; \mathbb{I}(z{=}2)\right]^\top.
+    \]
+    \item \textbf{Propagação direta (\textit{forward pass}):}
+    \begin{equation}
+        h_j = \tanh\!\left(b^{(1)}_j + \sum_{i=1}^{7} W^{(1)}_{j,i}\, x_i\right), \quad j = 1,\dots,6,
+        \qquad
+        \hat{y} = \sigma\!\left(b^{(2)} + \sum_{j=1}^{6} W^{(2)}_j\, h_j\right),
+        \label{eq:mlp_forward}
+    \end{equation}
+    onde $\sigma(u) = (1 + e^{-\text{clip}(u,-30,30)})^{-1}$ evita \textit{overflow} numérico. O vetor serializado de parâmetros $w \in \mathbb{R}^{55}$ concatena $W^{(1)}$ ($42$ pesos), $b^{(1)}$ ($6$ vieses), $W^{(2)}$ ($6$ pesos) e $b^{(2)}$ ($1$ viés).
+    \item \textbf{Inicialização sincronizada e treinamento local:} todos os nós inicializam $w^{(0)}$ com a mesma semente fixa (\texttt{s = 4242}), condição essencial para a convergência do \textit{FedAvg} \cite{mcmahan2017fedavg}. Cada \texttt{SBC-Edge} mantém uma janela deslizante de no máximo \texttt{BUFFER\_MAX = 45} amostras rotuladas e, a cada \texttt{MIN\_AMOSTRAS = 12} novas leituras recebidas, executa \texttt{EPOCAS = 3} passadas de gradiente descendente estocástico (SGD) com taxa de aprendizado $\eta = 0{,}1$ sobre a entropia cruzada binária ($\delta^{(2)} = \hat{y} - y$).
+\end{itemize}
+
+\subsection{Protocolo Distribuído, Agregação \textit{FedAvg} e Atuação Local}
+
+A Figura~\ref{fig:fluxo_fedavg} esquematiza o ciclo completo de uma rodada federada através das três camadas de transporte empregadas na solução:
+
+\input{sections/figuras/fig_fluxo_fedavg}
+
+\begin{enumerate}[itemsep=3pt]
+    \item \textbf{Plano de Borda (\texttt{UDP 5001} + GPIO \texttt{D0}):} o \texttt{MCU-X} transmite a cada segundo o datagrama textual \texttt{zona;temp;vib;press;corr;rotulo} ao \texttt{SBC-Edge-X}. No recebimento (\texttt{on\_telemetria}), o SBC calcula imediatamente o risco previsto $R_z = 100\,\hat{y}$. Caso $R_z > 70\%$, aciona o pino digital \texttt{D0} em nível lógico alto (\texttt{HIGH}), disparando a \texttt{Sirene-X} de forma autônoma — sem nenhuma dependência da Cloud ou da malha OSPF.
+    \item \textbf{Plano Federado (\texttt{TCP 5000} sobre Malha OSPF):} após treinar localmente, o \texttt{SBC-Edge-X} serializa os 55 pesos (com 4 casas decimais) e envia ao \texttt{SBC-Central} (\texttt{10.0.0.10:5000}) a mensagem em linha única:
+    \begin{center}
+        \texttt{UPDATE;setor;rodada\_base;n;w0,...,w54;perda;acc;r0,r1,r2}
+    \end{center}
+    Enquanto aguarda o modelo global da rodada seguinte, o cliente reenvia a mensagem a cada \texttt{REENVIO\_S = 3 s} caso ocorra perda de conexão ou reconvergência OSPF.
+    \item \textbf{Agregação Ponderada, Quórum e Timeout no \texttt{SBC-Central}:} o coordenador valida se \texttt{rodada\_base == rodada} (descartando atualizações defasadas, mas devolvendo o modelo global mais recente ao cliente atrasado para ressincronizá-lo). A rodada fecha assim que \texttt{QUORUM = 4} dos 6 setores entregam seus pesos \textbf{ou} após \texttt{TIMEOUT\_RODADA = 20 s} desde o primeiro \texttt{UPDATE} válido. O novo modelo global é computado pela média ponderada \textit{FedAvg} \cite{mcmahan2017fedavg}:
+    \begin{equation}
+        w^{(r+1)} = \frac{\sum_{k \in \mathcal{S}_r} n_k \, w_k^{(r)}}{\sum_{k \in \mathcal{S}_r} n_k},
+        \label{eq:fedavg}
+    \end{equation}
+    onde $\mathcal{S}_r$ é o subconjunto de setores participantes na rodada $r$ e $n_k$ o número de novas amostras usadas no treino local do setor $k$. Em seguida, o coordenador responde com \texttt{GLOBAL;rodada;w0,...,w54} e avalia o modelo global sobre um conjunto de teste independente fixo de $90$ amostras ($30$ por zona, \texttt{semente = 777}).
+\end{enumerate}
+
+O Algoritmo~\ref{alg:fedavg_central} formaliza a máquina de estados executada no \texttt{SBC-Central} (\texttt{sbc\_central\_main.py}). Trechos críticos da implementação real em Python constam no Apêndice~\ref{app:scripts}.
+
+\begin{algorithm}[H]
+\caption{Ciclo de agregação \textit{FedAvg} com quórum e \textit{timeout} no \texttt{SBC-Central}}
+\label{alg:fedavg_central}
+\KwIn{Parâmetros iniciais $w^{(0)} \in \mathbb{R}^{55}$, \texttt{QUORUM} $= 4$, \texttt{TIMEOUT} $= 20\text{ s}$, conjunto de teste $\mathcal{D}_{\text{teste}}$ ($90$ amostras)}
+$r \leftarrow 0$; $\mathcal{U} \leftarrow \emptyset$; $t_{\text{ini}} \leftarrow 0$\;
+\While{servidor TCP 5000 e HTTP 80 ativos}{
+    \If{chega mensagem \texttt{UPDATE}$(k, r_{\text{base}}, n_k, w_k, \text{perda}_k, \text{acc}_k, \text{riscos}_k)$}{
+        Atualiza metadados, riscos e \textit{timestamp} de último contato do setor $k$\;
+        \If{$r_{\text{base}} == r$ \textbf{e} $k \notin \mathcal{U}$}{
+            \If{$\mathcal{U} == \emptyset$}{$t_{\text{ini}} \leftarrow \text{tempo\_atual}()$\;}
+            $\mathcal{U}[k] \leftarrow (n_k, w_k, \text{acc}_k)$\;
+        }
+    }
+    \If{$|\mathcal{U}| \ge \texttt{QUORUM}$ \textbf{ou} ($|\mathcal{U}| > 0$ \textbf{e} $\text{tempo\_atual}() - t_{\text{ini}} > \texttt{TIMEOUT}$)}{
+        $N_{\text{tot}} \leftarrow \sum_{k \in \mathcal{U}} n_k$\;
+        $w^{(r+1)} \leftarrow \sum_{k \in \mathcal{U}} \frac{n_k}{N_{\text{tot}}} w_k$\;
+        $r \leftarrow r + 1$; avalia $(w^{(r)}, \mathcal{D}_{\text{teste}})$ e registra no histórico (últimas $10$ rodadas)\;
+        $\mathcal{U} \leftarrow \emptyset$; $t_{\text{ini}} \leftarrow 0$\;
+    }
+    Envia \texttt{GLOBAL}$(r, w^{(r)})$ aos clientes solicitantes e marca como \texttt{OFFLINE} setores sem contato há $>30\text{ s}$\;
+}
+\end{algorithm}
+
+\subsection{Painel de Observabilidade HTTP e Restrições do Simulador}
+
+Como o navegador web embutido no Cisco Packet Tracer não executa JavaScript nem renderiza gráficos SVG modernos, o \texttt{SBC-Central} implementa na porta \texttt{80} um painel em \textbf{HTML puro} com recarregamento automático via \texttt{<meta http-equiv="refresh" content="3"{}>}. Todas as visualizações gráficas são construídas dinamicamente com tabelas HTML coloridas (\texttt{bgcolor}), exibindo:
+
+\begin{itemize}[itemsep=2pt]
+    \item \textbf{Risco em tempo real por zona (18 linhas = 6 setores $\times$ 3 zonas):} barras codificadas por cor — verde ($<40\%$, normal), laranja ($40\%$--$70\%$, alerta) e vermelho ($>70\%$, crítico, alinhado ao limiar da sirene).
+    \item \textbf{Estado dos 6 clientes federados (\texttt{SBC-Edge}):} status (\texttt{AGUARDANDO}, \texttt{ONLINE} ou \texttt{OFFLINE (Timeout)} após $30\text{ s}$), amostras acumuladas, perda local e barra azul de acurácia local.
+    \item \textbf{Evolução histórica das últimas 10 rodadas (\texttt{HIST\_MAX = 10}):} comparação lado a lado entre perda global (vermelho), acurácia do modelo global no conjunto de teste fixo (azul) e acurácia local média ponderada dos participantes (laranja).
+\end{itemize}
+
+Esse painel é consumido diretamente via \texttt{http://10.0.0.10/} pelos operadores (\texttt{PC-IHM-X}, \texttt{PC-Monitor}, \texttt{PC-Operador}) ou embutido no \texttt{<iframe>} da vitrine corporativa hospedada no \texttt{Server-Web} (\texttt{http://10.0.0.30/}), acessível também pelos 14 smartphones Wi-Fi.

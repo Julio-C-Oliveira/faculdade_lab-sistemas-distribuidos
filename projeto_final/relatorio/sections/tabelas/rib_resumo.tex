@@ -1,0 +1,65 @@
+\begin{table}[H]
+\centering
+\caption{RIB esperada do \texttt{Router-Cloud} (núcleo agregador — 20 redes alcançáveis).}
+\label{tab:rib_cloud}
+\scriptsize
+\begin{tabular}{@{}c l c p{7.4cm}@{}}
+\toprule
+\textbf{Cód.} & \textbf{Sub-rede Destino} & \textbf{AD/Métrica} & \textbf{Próximo(s) Salto(s) / Interface de Saída} \\
+\midrule
+\texttt{C} & \texttt{10.0.0.0/24} & \texttt{0/0} & diretamente conectada (Gi0/0) \\
+\texttt{O} & \texttt{172.16.0.0/30} & \texttt{110/2} & via \texttt{172.16.0.25} (Gi1/0) \\
+\texttt{O} & \texttt{172.16.0.4/30} & \texttt{110/2} & via \texttt{172.16.0.25} (Gi1/0) \\
+\texttt{O} & \texttt{172.16.0.8/30} & \texttt{110/4} & via \texttt{172.16.0.25} (Gi1/0); via \texttt{172.16.0.30} (Gi2/0) \\
+\texttt{O} & \texttt{172.16.0.12/30} & \texttt{110/4} & via \texttt{172.16.0.25} (Gi1/0); via \texttt{172.16.0.34} (Gi3/0) \\
+\texttt{O} & \texttt{172.16.0.16/30} & \texttt{110/3} & via \texttt{172.16.0.25} (Gi1/0); via \texttt{172.16.0.30} (Gi2/0) \\
+\texttt{O} & \texttt{172.16.0.20/30} & \texttt{110/3} & via \texttt{172.16.0.25} (Gi1/0); via \texttt{172.16.0.34} (Gi3/0) \\
+\texttt{C} & \texttt{172.16.0.24/30} & \texttt{0/0} & diretamente conectada (Gi1/0) \\
+\texttt{C} & \texttt{172.16.0.28/30} & \texttt{0/0} & diretamente conectada (Gi2/0) \\
+\texttt{C} & \texttt{172.16.0.32/30} & \texttt{0/0} & diretamente conectada (Gi3/0) \\
+\texttt{O} & \texttt{172.16.0.36/30} & \texttt{110/2} & via \texttt{172.16.0.30} (Gi2/0) \\
+\texttt{O} & \texttt{172.16.0.40/30} & \texttt{110/2} & via \texttt{172.16.0.34} (Gi3/0) \\
+\texttt{O} & \texttt{192.168.10.0/24} & \texttt{110/2} & via \texttt{172.16.0.25} (Gi1/0) \\
+\texttt{O} & \texttt{192.168.20.0/24} & \texttt{110/5} & via \texttt{172.16.0.25} (Gi1/0); via \texttt{172.16.0.30} (Gi2/0); via \texttt{172.16.0.34} (Gi3/0) \\
+\texttt{O} & \texttt{192.168.30.0/24} & \texttt{110/4} & via \texttt{172.16.0.25} (Gi1/0); via \texttt{172.16.0.34} (Gi3/0) \\
+\texttt{O} & \texttt{192.168.40.0/24} & \texttt{110/3} & via \texttt{172.16.0.25} (Gi1/0); via \texttt{172.16.0.30} (Gi2/0) \\
+\texttt{O} & \texttt{192.168.50.0/24} & \texttt{110/3} & via \texttt{172.16.0.25} (Gi1/0); via \texttt{172.16.0.34} (Gi3/0) \\
+\texttt{O} & \texttt{192.168.60.0/24} & \texttt{110/4} & via \texttt{172.16.0.25} (Gi1/0); via \texttt{172.16.0.30} (Gi2/0) \\
+\texttt{O} & \texttt{192.168.100.0/24} & \texttt{110/2} & via \texttt{172.16.0.30} (Gi2/0) \\
+\texttt{O} & \texttt{192.168.110.0/24} & \texttt{110/2} & via \texttt{172.16.0.34} (Gi3/0) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{RIB esperada do \texttt{Router-Sul} (setor mais distante — balanceamento ECMP em até 4 caminhos).}
+\label{tab:rib_sul}
+\scriptsize
+\begin{tabular}{@{}c l c p{7.4cm}@{}}
+\toprule
+\textbf{Cód.} & \textbf{Sub-rede Destino} & \textbf{AD/Métrica} & \textbf{Próximo(s) Salto(s) / Interface de Saída} \\
+\midrule
+\texttt{O} & \texttt{10.0.0.0/24} & \texttt{110/5} & via \texttt{172.16.0.9} (Gi1/0); via \texttt{172.16.0.14} (Gi2/0) \\
+\texttt{O} & \texttt{172.16.0.0/30} & \texttt{110/3} & via \texttt{172.16.0.9} (Gi1/0) \\
+\texttt{O} & \texttt{172.16.0.4/30} & \texttt{110/3} & via \texttt{172.16.0.14} (Gi2/0) \\
+\texttt{C} & \texttt{172.16.0.8/30} & \texttt{0/0} & diretamente conectada (Gi1/0) \\
+\texttt{C} & \texttt{172.16.0.12/30} & \texttt{0/0} & diretamente conectada (Gi2/0) \\
+\texttt{O} & \texttt{172.16.0.16/30} & \texttt{110/2} & via \texttt{172.16.0.9} (Gi1/0) \\
+\texttt{O} & \texttt{172.16.0.20/30} & \texttt{110/2} & via \texttt{172.16.0.14} (Gi2/0) \\
+\texttt{O} & \texttt{172.16.0.24/30} & \texttt{110/4} & via \texttt{172.16.0.9} (Gi1/0); via \texttt{172.16.0.14} (Gi2/0) \\
+\texttt{O} & \texttt{172.16.0.28/30} & \texttt{110/4} & via \texttt{172.16.0.9} (Gi1/0) \\
+\texttt{O} & \texttt{172.16.0.32/30} & \texttt{110/4} & via \texttt{172.16.0.14} (Gi2/0) \\
+\texttt{O} & \texttt{172.16.0.36/30} & \texttt{110/3} & via \texttt{172.16.0.9} (Gi1/0) \\
+\texttt{O} & \texttt{172.16.0.40/30} & \texttt{110/3} & via \texttt{172.16.0.14} (Gi2/0) \\
+\texttt{O} & \texttt{192.168.10.0/24} & \texttt{110/4} & via \texttt{172.16.0.9} (Gi1/0); via \texttt{172.16.0.14} (Gi2/0) \\
+\texttt{C} & \texttt{192.168.20.0/24} & \texttt{0/0} & diretamente conectada (Gi0/0) \\
+\texttt{O} & \texttt{192.168.30.0/24} & \texttt{110/2} & via \texttt{172.16.0.14} (Gi2/0) \\
+\texttt{O} & \texttt{192.168.40.0/24} & \texttt{110/3} & via \texttt{172.16.0.9} (Gi1/0) \\
+\texttt{O} & \texttt{192.168.50.0/24} & \texttt{110/3} & via \texttt{172.16.0.14} (Gi2/0) \\
+\texttt{O} & \texttt{192.168.60.0/24} & \texttt{110/2} & via \texttt{172.16.0.9} (Gi1/0) \\
+\texttt{O} & \texttt{192.168.100.0/24} & \texttt{110/4} & via \texttt{172.16.0.9} (Gi1/0) \\
+\texttt{O} & \texttt{192.168.110.0/24} & \texttt{110/4} & via \texttt{172.16.0.14} (Gi2/0) \\
+\bottomrule
+\end{tabular}
+\end{table}

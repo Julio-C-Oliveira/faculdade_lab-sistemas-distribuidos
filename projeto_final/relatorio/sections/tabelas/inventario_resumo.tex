@@ -1,0 +1,25 @@
+\begin{table}[H]
+\centering
+\caption{Inventário consolidado dos 107 dispositivos ativos extraídos do XML (excluindo 1 \textit{Power Distribution Device} auxiliar do simulador).}
+\label{tab:inventario}
+\footnotesize
+\begin{tabular}{@{}l c p{7.6cm}@{}}
+\toprule
+\textbf{Categoria de Dispositivo} & \textbf{Qtd.} & \textbf{Distribuição na Planta} \\
+\midrule
+Roteadores OSPF (2811/PT) & 9 & 6 Setores OT, 1 Cloud, 2 TI (Admin e Eng) \\
+Switches L2 (2960-24TT) & 9 & 1 por LAN (9 segmentos comutados) \\
+Single Board Computers (SBC) & 7 & 6 SBC-Edge (clientes FL) + 1 SBC-Central (agregador FedAvg) \\
+Microcontroladores (MCU) & 6 & 1 por setor OT (telemetria sintética UDP 5001) \\
+Componentes IoT (MCUComponent) & 30 & 6 Sirenes (D0) + 24 Potenciômetros de estresse (A0--A3) \\
+Access Points Wi-Fi (AP-PT) & 7 & 6 SSIDs OT (FL-*) + 1 SSID TI (ADMIN-WIFI) \\
+Smartphones (PDA/Wi-Fi DHCP) & 14 & 2 por setor OT (12) + 2 na Administração \\
+Estações Desktop (PC-PT) & 16 & 6 PC-IHM + 2 Cloud (Monitor/Operador) + 4 Admin + 4 Eng \\
+Laptops corporativos (TI) & 4 & 2 na Administração + 2 na Engenharia/Manutenção \\
+Servidores HTTP (Server-PT) & 3 & Server-Web (Cloud), Server-Arquivos (Admin), Server-Manutencao (Eng) \\
+Impressoras de rede (TI) & 2 & Printer-Admin (.100.20) e Printer-Eng (.110.20) \\
+\midrule
+\textbf{Total de ativos funcionais} & \textbf{107} & \textbf{95 enlaces físicos/IoT verificados no XML} \\
+\bottomrule
+\end{tabular}
+\end{table}

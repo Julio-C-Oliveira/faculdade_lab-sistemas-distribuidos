@@ -1,0 +1,52 @@
+\section{VALIDAÇÃO ESTÁTICA, ROTEIRO EXPERIMENTAL E ANÁLISE DE RESILIÊNCIA}
+\label{sec:validacao}
+
+\subsection{Auditoria Estática Automatizada do Arquivo \texttt{.pkt}/\texttt{.xml}}
+
+Para assegurar fidelidade de $100\%$ entre a documentação técnica e a topologia oficial entregue, o arquivo \texttt{projeto\_final\_equipe\_08\_Lab\_SD.pkt} foi descriptografado com o utilitário \texttt{tools/decrypt\_pkt\_9-0-0.py} (gerando \texttt{projeto\_final\_equipe\_08\_Lab\_SD.xml}, de $3{,}28\text{ MB}$) e submetido ao auditor automatizado dedicado (\texttt{build\_projeto\_final.py}). A Tabela~\ref{tab:auditoria_estatica} consolida os sete blocos de verificação executados sobre o XML e os scripts embarcados.
+
+\input{sections/tabelas/auditoria_estatica}
+
+Todas as verificações estruturais foram aprovadas sem erros ou conflitos: os 69 endereços IPv4 estáticos configurados (31 interfaces de roteador e 38 hosts estáticos) são mutuamente exclusivos; todos os gateways pertencem à respectiva sub-rede \texttt{/24}; os 95 enlaces físicos e GPIO estão marcados como funcionais; os 9 roteadores formam um grafo OSPF conexo em Área~0; e os 13 scripts Python embarcados nos dispositivos coincidem integralmente com os códigos-fonte de referência em \texttt{projeto\_final/scripts/}, incluindo a verificação de seis sementes LCG distintas nos MCUs e paridade dos parâmetros de rede e do modelo neural (\texttt{CENTRAL\_IP = "10.0.0.10"}, \texttt{PORTA\_EDGE = 5001}, \texttt{CENTRAL\_PORTA = 5000}, \texttt{QUORUM = 4}, \texttt{N\_PARAMS = 55}).
+
+\subsection{Análise Teórica de Resiliência e Tolerância a Falhas}
+
+A combinação da malha OSPF redundante (Camada~3) com o fechamento de rodada por quórum e atuação autônoma na borda (Camada de Aplicação) confere ao sistema degradação controlada frente a múltiplos modos de falha, como verificado analiticamente na Tabela~\ref{tab:matriz_ospf}:
+
+\begin{itemize}[itemsep=3pt]
+    \item \textbf{Falha simples de enlace WAN (\textit{Corte 1}: queda de \texttt{Norte--Cloud}):} o OSPF reconverge automaticamente desviando o tráfego do \texttt{Router-Norte} pelos ramos \texttt{Oeste--Admin--Cloud} ou \texttt{Nordeste--Eng--Cloud} (subindo de 1 para 3 saltos), enquanto \texttt{Oeste}, \texttt{Nordeste}, \texttt{Sudoeste}, \texttt{Leste} e \texttt{Sul} preservam exatamente a mesma distância mínima graças aos caminhos ECMP remanescentes. O treinamento federado prossegue sem perda de quórum.
+    \item \textbf{Falha dupla de enlaces WAN (\textit{Corte 2}: queda simultânea de \texttt{Norte--Cloud} e \texttt{Admin--Cloud}):} a Cloud continua acessível a todos os 8 demais roteadores através do terceiro \textit{uplink} (\texttt{Eng--Cloud}), ainda que a distância de \texttt{Admin} e \texttt{Sudoeste} aumente para 5 saltos. Somente o corte simultâneo dos três enlaces incidentes ao \texttt{Router-Cloud} (\texttt{Norte--Cloud}, \texttt{Admin--Cloud} e \texttt{Eng--Cloud}) causa partição total da Cloud.
+    \item \textbf{Queda de setores OT (1 a 3 clientes \texttt{OFFLINE}):} com a desconexão de 1 ou 2 setores, os 4 ou 5 restantes continuam fechando rodadas imediatamente ao atingir \texttt{QUORUM = 4}. Se 3 setores ficarem isolados (restando apenas 3 ativos), o coordenador não entra em \textit{deadlock}: as rodadas passam a fechar automaticamente pelo mecanismo de \texttt{TIMEOUT\_RODADA = 20 s}, agregando os participantes disponíveis enquanto marca os ausentes como \texttt{OFFLINE (Timeout)} após $30\text{ s}$.
+    \item \textbf{Partição total da Cloud com anomalia local:} mesmo que os seis setores fiquem completamente incomunicáveis com \texttt{10.0.0.10}, cada \texttt{SBC-Edge} mantém a última versão recebida dos 55 pesos em memória, continua processando a telemetria \texttt{UDP 5001} do seu \texttt{MCU} e dispara a \texttt{Sirene} (\texttt{D0}) imediatamente acima de $70\%$ de risco.
+\end{itemize}
+
+\subsection{Roteiro de Validação Experimental no Packet Tracer}
+
+Para a demonstração prática no Cisco Packet Tracer 9.0.1, estruturou-se o roteiro de oito cenários experimentais da Tabela~\ref{tab:roteiro_testes}, cobrindo inicialização do treinamento federado, estresse físico via potenciômetros, tolerância a falhas de cliente e de enlaces WAN, acesso móvel via Wi-Fi/DHCP e verificação da conectividade inter-domínios.
+
+\begin{table}[H]
+\centering
+\caption{Roteiro de testes experimentais e comportamento esperado no simulador Packet Tracer.}
+\label{tab:roteiro_testes}
+\footnotesize
+\begin{tabular}{@{}c p{4.2cm} p{8.4cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Procedimento Experimental} & \textbf{Comportamento Esperado} \\
+\midrule
+T1 & Iniciar \texttt{SBC-Central}, os 6 \texttt{SBC-Edge} e os 6 \texttt{MCU}; abrir \texttt{http://10.0.0.10} no \texttt{PC-Monitor} & Os 6 setores migram de \texttt{AGUARDANDO} para \texttt{ONLINE}; contador de rodadas incrementa e o histórico exibe perda global decrescente e acurácia global crescente. \\
+T2 & Girar potenciômetros \texttt{A0}--\texttt{A3} de um setor (ex.: \texttt{Norte}) & Leituras de sensores aumentam em até $+40$; risco da zona supera $70\%$, a \texttt{Sirene-Norte} dispara (\texttt{D0=HIGH}) e o painel indica barra vermelha (\texttt{CRITICO}). \\
+T3 & Desconectar enlace \texttt{Router-Norte $\leftrightarrow$ Switch-Norte} & Após $30\text{ s}$ sem contato, \texttt{NORTE} aparece como \texttt{OFFLINE (Timeout)}; demais 5 setores seguem fechando rodadas com \texttt{QUORUM = 4}. \\
+T4 & Isolar 3 setores simultaneamente & Com apenas 3 clientes ativos ($<4$), as rodadas passam a fechar por \texttt{TIMEOUT\_RODADA = 20 s}, evidenciando ausência de bloqueio indefinido. \\
+T5 & Cortar enlace WAN \texttt{Norte--Cloud} (\textit{Corte 1}) & OSPFv2 reconverge pelo \texttt{Admin} ou \texttt{Eng}; treinamento federado prossegue sem interrupção (Norte sobe de 1 para 3 saltos). \\
+T6 & Cortar \texttt{Norte--Cloud} e \texttt{Admin--Cloud} (\textit{Corte 2}); depois cortar \texttt{Eng--Cloud} & Sob corte duplo, a Cloud segue alcançável via \texttt{Eng}; sob corte triplo, ocorre partição total (todos \texttt{OFFLINE}), mas sirenes locais continuam operando. \\
+T7 & Conectar smartphone ao Wi-Fi \texttt{FL-SUL} ou \texttt{ADMIN-WIFI} e acessar \texttt{http://10.0.0.30} & Smartphone obtém IP dinâmico via DHCP (\texttt{.100+}) e carrega o portal do \texttt{Server-Web} com o painel ao vivo embutido em \texttt{<iframe>}. \\
+T8 & Executar \texttt{ping} de um PC da Administração (\texttt{192.168.100.31}) até \texttt{MCU-Sul} (\texttt{192.168.20.10}) & Resposta ICMP bem-sucedida pela malha OSPF, confirmando alcance completo TI$\leftrightarrow$OT (e evidenciando a ausência atual de ACLs). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evidências Visuais do Simulador}
+
+As capturas de tela da execução interativa no Packet Tracer são gerenciadas automaticamente pelo arquivo \texttt{sections/tabelas/evidencias.tex}, regenerado a cada compilação do pacote a partir das imagens adicionadas em \texttt{projeto\_final/relatorio/pics/}.
+
+\input{sections/tabelas/evidencias}

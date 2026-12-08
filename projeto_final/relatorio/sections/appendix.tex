@@ -1,0 +1,71 @@
+\section{CONFIGURAÇÕES REPRESENTATIVAS DOS ROTEADORES (\textit{RUNNING-CONFIGS})}
+\label{app:configs}
+
+Para concisão editorial, apresentam-se abaixo as configurações ativas (\texttt{running-config}) extraídas diretamente do arquivo \texttt{projeto\_final\_equipe\_08\_Lab\_SD.xml} para um representante de cada papel arquitetural da malha WAN: o núcleo da Cloud (\texttt{Router-Cloud}), um setor OT com servidor DHCP (\texttt{Router-Norte}) e uma rede corporativa de TI (\texttt{Router-Admin}). As configurações integrais de todos os nove roteadores encontram-se preservadas em \texttt{projeto\_final/analise/}.
+
+\input{sections/tabelas/configs_representativas}
+
+\newpage
+\section{TABELAS DE ROTEAMENTO (RIB) REPRESENTATIVAS}
+\label{app:rib}
+
+As Tabelas~\ref{tab:rib_cloud} e \ref{tab:rib_sul} exibem a Base de Informações de Roteamento (RIB) esperada, computada pelo algoritmo de Dijkstra com suporte a ECMP sobre o XML oficial, para os dois extremos topológicos do sistema: \texttt{Router-Cloud} (núcleo agregador) e \texttt{Router-Sul} (setor mais distante da Cloud, com balanceamento ECMP em múltiplos caminhos de igual custo). As RIBs dos demais sete roteadores constam na auditoria completa em \texttt{projeto\_final/analise/}.
+
+\input{sections/tabelas/rib_resumo}
+
+\newpage
+\section{TRECHOS-CHAVE DOS SCRIPTS PYTHON EMBARCADOS}
+\label{app:scripts}
+
+Os trechos abaixo, extraídos diretamente de \texttt{projeto\_final/scripts/} (auditados com $100\%$ de paridade frente ao XML do \texttt{.pkt}), documentam o núcleo algorítmico do treinamento local por \textit{backpropagation} no \texttt{SBC-Edge} e do fechamento de rodada \textit{FedAvg} ponderado no \texttt{SBC-Central}.
+
+\subsection*{Treinamento Local e Envio de \texttt{UPDATE} (\texttt{sbc\_edge\_main.py})}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+def treinar_amostra(x, y):
+    p, h = frente(pesos, x)
+    d2 = p - y
+    for j in range(N_H):
+        ds = d2 * pesos[48 + j] * (1.0 - h[j] * h[j])
+        pesos[48 + j] = pesos[48 + j] - TAXA_APRENDIZADO * d2 * h[j]
+        pesos[42 + j] = pesos[42 + j] - TAXA_APRENDIZADO * ds
+        for i in range(N_IN):
+            pesos[j * N_IN + i] = pesos[j * N_IN + i] - TAXA_APRENDIZADO * ds * x[i]
+    pesos[54] = pesos[54] - TAXA_APRENDIZADO * d2
+
+def iniciar_rodada():
+    global aguardando, ultima_msg, novas
+    treinar_local()
+    perda, acc = metricas()
+    lista = ["%.4f" % pesos[i] for i in range(N_PARAMS)]
+    ultima_msg = "UPDATE;%s;%d;%d;%s;%.4f;%.1f;%.1f,%.1f,%.1f" % (
+        SETOR, rodada, novas, ",".join(lista), perda, acc,
+        riscos[0], riscos[1], riscos[2])
+    novas = 0
+    aguardando = True
+\end{lstlisting}
+
+\subsection*{Agregação \textit{FedAvg} e Quórum (\texttt{sbc\_central\_main.py})}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+def fechar_rodada():
+    global rodada, inicio_rodada, updates, modelo
+    total = sum(u["n"] for u in updates.values()) * 1.0
+    novo = [0.0] * N_PARAMS
+    acc_local = 0.0
+    for u in updates.values():
+        peso = (u["n"] / total) if total > 0 else (1.0 / len(updates))
+        for i in range(N_PARAMS):
+            novo[i] = novo[i] + peso * u["w"][i]
+        acc_local = acc_local + peso * u["acc"]
+    nomes = ", ".join(updates.keys())
+    modelo = novo
+    rodada = rodada + 1
+    registrar_historico(nomes, acc_local)
+    updates = {}
+    inicio_rodada = 0
+
+def verificar_fechamento():
+    if len(updates) == 0:
+        return
+    if len(updates) >= QUORUM or (time() - inicio_rodada) > TIMEOUT_RODADA:
+        fechar_rodada()
+\end{lstlisting}

@@ -100,6 +100,18 @@ trabalho_lab_sd/
 │   └── entregas/                  # Arquivos prontos para envio
 │       ├── cenario_04_equipe_08_Lab_SD.pdf
 │       └── cenario_04_equipe_08_Lab_SD.zip
+├── projeto_final/                 # Projeto Final: Aprendizado Federado (FedAvg) em Planta Industrial (107 dispositivos)
+│   ├── README.md                  # Contexto, resumo técnico, guia de prints e modelo de e-mail pronto
+│   ├── build_projeto_final.py     # Motor dedicado de auditoria XML, diagramas, PDF e ZIP
+│   ├── packet_tracer/             # Topologia oficial (.pkt e .xml)
+│   │   ├── projeto_final_equipe_08_Lab_SD.pkt
+│   │   └── projeto_final_equipe_08_Lab_SD.xml
+│   ├── scripts/                   # Scripts Python/HTML embarcados (SBC-Central, SBC-Edge, MCU, Sites)
+│   ├── relatorio/                 # Projeto LaTeX oficial (5 seções, 3 diagramas TikZ, apêndices e SBC)
+│   ├── analise/                   # Auditoria 100% integral (.md e .html)
+│   └── entregas/                  # Arquivos prontos para envio
+│       ├── projeto_final_equipe_08_Lab_SD.pdf
+│       └── projeto_final_equipe_08_Lab_SD.zip
 ├── .agents/skills/                # Skills do Antigravity para automação e auditoria
 │   ├── novo-cenario-sd/           # Criação automática, auditoria XML, RIB e LaTeX de cenários
 │   │   ├── SKILL.md
@@ -180,3 +192,4 @@ python3 tools/encrypt_pkt_9-0-0.py caminho/para/topologia.xml [saida.pkt]
 - [Cenário 02 — Detalhes e E-mail de Envio](cenario_02/README.md)
 - [Cenário 03 — Detalhes e E-mail de Envio](cenario_03/README.md)
 - [Cenário 04 — Detalhes e E-mail de Envio](cenario_04/README.md)
+- [Projeto Final — Aprendizado Federado em Planta Industrial (Detalhes e E-mail de Envio)](projeto_final/README.md)

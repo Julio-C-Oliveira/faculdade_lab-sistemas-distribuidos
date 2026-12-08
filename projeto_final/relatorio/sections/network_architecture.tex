@@ -1,0 +1,70 @@
+\section{ARQUITETURA DA INFRAESTRUTURA DE REDE}
+\label{sec:arquitetura_rede}
+
+\subsection{Visão Geral da Topologia Física e Lógica}
+
+A infraestrutura de rede do arquivo oficial \texttt{projeto\_final\_equipe\_08\_Lab\_SD.pkt} (Cisco Packet Tracer \texttt{9.0.1.0858}) integra três domínios funcionais distintos sobre um único sistema autônomo de roteamento IPv4:
+
+\begin{itemize}[itemsep=3pt]
+    \item \textbf{Domínio de Produção (OT — 6 Setores):} \textit{Norte}, \textit{Sul}, \textit{Leste}, \textit{Oeste}, \textit{Nordeste} e \textit{Sudoeste}. Cada setor constitui uma sub-rede \texttt{/24} própria equipada com roteador, switch de acesso, cliente federado (\texttt{SBC-Edge}), microcontrolador de telemetria (\texttt{MCU}), quatro potenciômetros analógicos, uma sirene digital, uma estação de operação (\texttt{PC-IHM}), um ponto de acesso sem fio (\texttt{AP}) e dois smartphones clientes.
+    \item \textbf{Domínio Central (Cloud — Núcleo FL):} sub-rede \texttt{10.0.0.0/24} contendo o agregador global (\texttt{SBC-Central}), o servidor web de vitrine (\texttt{Server-Web}) e duas estações de supervisão (\texttt{PC-Monitor} e \texttt{PC-Operador}).
+    \item \textbf{Domínio Corporativo (TI — 2 Redes):} \textit{Administração} (\texttt{192.168.100.0/24}, com servidor de arquivos/intranet, impressora, 4 PCs, 2 laptops, AP \texttt{ADMIN-WIFI} e 2 smartphones) e \textit{Engenharia/Manutenção} (\texttt{192.168.110.0/24}, com servidor de manutenção, impressora, 4 PCs e 2 laptops).
+\end{itemize}
+
+A Figura~\ref{fig:malha_ospf} apresenta o diagrama vetorial da malha de interconexão WAN entre os 9 roteadores, evidenciando o anel perimetral dos seis setores de produção e os enlaces centrais que interligam a Cloud e as redes de TI. Em complemento, a Figura~\ref{fig:cenario_real} reproduz a planta lógica integral renderizada diretamente a partir das coordenadas $(x, y)$ e enlaces extraídos do XML decodificado.
+
+\input{sections/figuras/fig_malha_ospf}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth,height=0.68\textheight,keepaspectratio]{pics/cenario_real.png}
+    \caption{Mapa integral da topologia extraído automaticamente das coordenadas lógicas $(x, y)$ do arquivo \texttt{projeto\_final\_equipe\_08\_Lab\_SD.xml}, abrangendo os 107 dispositivos ativos, os 95 enlaces e as 9 áreas de rede.}
+    \label{fig:cenario_real}
+\end{figure}
+
+Para preservar a modularidade e a simetria da planta, todos os seis setores de produção replicam exatamente a mesma topologia interna de camada de acesso, ilustrada na Figura~\ref{fig:setor_ot}. Em cada setor, o \texttt{Switch-X} (Cisco Catalyst 2960-24TT) conecta seu \textit{uplink} \texttt{GigabitEthernet0/1} à interface \texttt{GigabitEthernet0/0} do respectivo roteador, enquanto as portas \texttt{FastEthernet0/1} a \texttt{FastEthernet0/4} atendem, nesta ordem fixa, o \texttt{SBC-Edge-X}, o \texttt{MCU-X}, o \texttt{AP-X} e o \texttt{PC-IHM-X}.
+
+\input{sections/figuras/fig_setor_ot}
+
+A Tabela~\ref{tab:inventario} sintetiza o inventário completo dos 107 dispositivos funcionais contabilizados na auditoria do XML (o detalhamento individual de cada nó, coordenadas e mapa das 234 portas de switch está registrado no relatório de auditoria integral em \texttt{projeto\_final/analise/}).
+
+\input{sections/tabelas/inventario_resumo}
+
+\subsection{Plano de Endereçamento IPv4 e Interfaces dos Roteadores}
+
+O plano de endereçamento adota uma separação clara por blocos privados (RFC 1918): \texttt{10.0.0.0/24} identifica exclusivamente o núcleo Cloud; a faixa \texttt{192.168.10.0/24} a \texttt{192.168.60.0/24} (em incrementos de 10 no terceiro octeto) identifica os seis setores OT; os blocos \texttt{192.168.100.0/24} e \texttt{192.168.110.0/24} endereçam as redes corporativas de TI; e a faixa \texttt{172.16.0.0/30} a \texttt{172.16.0.40/30} aloca os 11 enlaces WAN ponto a ponto sem desperdício de endereços.
+
+Dentro de cada setor OT, a convenção de último octeto é uniforme: \texttt{.1} para o gateway do roteador, \texttt{.2} para o \texttt{SBC-Edge}, \texttt{.10} para o \texttt{MCU}, \texttt{.20} para o \texttt{PC-IHM} e faixa dinâmica \texttt{.100}--\texttt{.254} (via DHCP) para dispositivos móveis conectados ao Wi-Fi. As Tabelas~\ref{tab:redes_lan}, \ref{tab:enlaces_wan} e \ref{tab:ifaces_roteadores} consolidam todas as sub-redes LAN, enlaces WAN e interfaces configuradas nos nove roteadores.
+
+\input{sections/tabelas/redes_resumo}
+\input{sections/tabelas/ifaces_roteadores}
+
+\subsection{Roteamento OSPFv2 (Área 0), ECMP e Assimetria de Saltos}
+
+Todos os nove roteadores executam o protocolo de estado de enlace \textbf{OSPFv2} \cite{rfc2328, cisco2020ccna} em processo único (\texttt{router ospf 1}) e área única de \textit{backbone} (\texttt{area 0}), com \textit{Router-IDs} explícitos atribuídos sequencialmente de \texttt{1.1.1.1} (\texttt{Router-Oeste}) a \texttt{1.1.1.9} (\texttt{Router-Eng}). Em todos os nove roteadores, a interface voltada à LAN (\texttt{GigabitEthernet0/0}) encontra-se configurada como \texttt{passive-interface}, impedindo o envio desnecessário de pacotes \textit{Hello} OSPF em direção aos switches e estações finais, sem deixar de anunciar as respectivas sub-redes \texttt{/24} na LSDB.
+
+Como todas as interfaces WAN operam em \texttt{GigabitEthernet} ($1000\text{ Mb/s}$) com largura de banda de referência padrão Cisco ($100\text{ Mb/s}$), cada enlace WAN apresenta custo OSPF unitário ($\text{custo} = \max(1, \lfloor 10^8 / 10^9 \rfloor) = 1$). A decisão arquitetural mais relevante da malha WAN é a \textbf{ausência proposital de enlace direto entre \texttt{Router-Cloud} e \texttt{Router-Sul}}. Essa assimetria topológica cria quatro faixas distintas de distância até o agregador central (\texttt{10.0.0.10}):
+
+\begin{itemize}[itemsep=2pt]
+    \item \textbf{1 salto WAN (custo 2 até \texttt{10.0.0.0/24}):} \texttt{Router-Norte}, \texttt{Router-Admin} e \texttt{Router-Eng}, conectados diretamente ao \texttt{Router-Cloud}.
+    \item \textbf{2 saltos WAN (custo 3, 2 caminhos ECMP):} \texttt{Router-Oeste} (via \texttt{Norte} ou \texttt{Admin}) e \texttt{Router-Nordeste} (via \texttt{Norte} ou \texttt{Eng}).
+    \item \textbf{3 saltos WAN (custo 4, 2 caminhos ECMP):} \texttt{Router-Sudoeste} (via \texttt{Oeste} $\rightarrow$ \{\texttt{Norte}, \texttt{Admin}\}) e \texttt{Router-Leste} (via \texttt{Nordeste} $\rightarrow$ \{\texttt{Norte}, \texttt{Eng}\}).
+    \item \textbf{4 saltos WAN (custo 5, 4 caminhos ECMP):} \texttt{Router-Sul}, que alcança a Cloud simultaneamente pelos dois ramos do anel (\texttt{Sudoeste} e \texttt{Leste}), totalizando quatro caminhos mínimos de igual custo e atuando como \textit{straggler} topológico natural nas rodadas federadas.
+\end{itemize}
+
+A Tabela~\ref{tab:matriz_ospf} resume a matriz de roteamento calculada pelo algoritmo de Dijkstra com suporte a ECMP sobre o grafo extraído do XML, incluindo o impacto de falhas simples (\textit{Corte 1}) e duplas (\textit{Corte 2}) nos \textit{uplinks} da Cloud. As tabelas de roteamento (RIB) completas de \texttt{Router-Cloud} e \texttt{Router-Sul} constam no Apêndice~\ref{app:rib}.
+
+\input{sections/tabelas/matriz_ospf_cloud}
+
+\subsection{Serviços de Rede: DHCP, Acesso Sem Fio (WLAN) e Servidores HTTP}
+
+Para suportar a mobilidade dos operadores de chão de fábrica e da equipe administrativa sem configuração manual de endereçamento, sete roteadores (os seis roteadores OT e o \texttt{Router-Admin}) atuam como servidores \textbf{DHCP} locais. Em todos os sete escopos (\texttt{LAN-NORTE} a \texttt{LAN-SUDOESTE} e \texttt{LAN-ADMIN}), a faixa \texttt{.1} a \texttt{.99} é explicitamente reservada via \texttt{ip dhcp excluded-address}, garantindo que nenhum endereço dinâmico colida com gateways, SBCs, MCUs, servidores, impressoras ou PCs fixos. Os sete pontos de acesso sem fio (\texttt{AP-PT}) anunciam os SSIDs \texttt{FL-NORTE}, \texttt{FL-SUL}, \texttt{FL-LESTE}, \texttt{FL-OESTE}, \texttt{FL-NORDESTE}, \texttt{FL-SUDOESTE} e \texttt{ADMIN-WIFI}, aos quais se conectam os 14 smartphones configurados com cliente DHCP ativo.
+
+Na camada de aplicação HTTP (porta TCP 80), além do painel dinâmico gerado pelo próprio \texttt{SBC-Central} (\texttt{10.0.0.10}), a topologia inclui três servidores dedicados (\texttt{Server-PT}):
+\begin{enumerate}[itemsep=2pt]
+    \item \textbf{\texttt{Server-Web} (\texttt{10.0.0.30}):} hospeda a vitrine estática do projeto (\texttt{index.html}), apresentando o mapa das redes, os papéis dos componentes, os perfis nominais das três zonas e um elemento \texttt{<iframe>} (altura $520\text{ px}$) apontando diretamente para \texttt{http://10.0.0.10/}.
+    \item \textbf{\texttt{Server-Arquivos} (\texttt{192.168.100.10}):} intranet ilustrativa do setor de Administração (serviço de arquivos, impressora \texttt{Printer-Admin} e links para o painel da Cloud), sem participação no treinamento federado.
+    \item \textbf{\texttt{Server-Manutencao} (\texttt{192.168.110.10}):} portal ilustrativo de Engenharia e Manutenção para acompanhamento de ordens de serviço a partir dos alertas de borda, igualmente fora do plano federado.
+\end{enumerate}
+
+Destaca-se, por fidelidade ao XML auditado, que \textbf{não há VLANs 802.1Q, ACLs, NAT ou rotas estáticas} configuradas nesta versão da topologia: todo o encaminhamento inter-redes é provido exclusivamente pelo OSPFv2 Área 0, permitindo conectividade plena entre TI, OT e Cloud. As implicações de segurança dessa escolha são analisadas criticamente na Seção~\ref{sec:conclusao}.
