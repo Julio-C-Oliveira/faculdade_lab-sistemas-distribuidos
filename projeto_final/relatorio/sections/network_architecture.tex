@@ -11,9 +11,16 @@ A infraestrutura de rede do arquivo oficial \texttt{projeto\_final\_equipe\_08\_
     \item \textbf{Domínio Corporativo (TI — 2 Redes):} \textit{Administração} (\texttt{192.168.100.0/24}, com servidor de arquivos/intranet, impressora, 4 PCs, 2 laptops, AP \texttt{ADMIN-WIFI} e 2 smartphones) e \textit{Engenharia/Manutenção} (\texttt{192.168.110.0/24}, com servidor de manutenção, impressora, 4 PCs e 2 laptops).
 \end{itemize}
 
-A Figura~\ref{fig:malha_ospf} apresenta o diagrama vetorial da malha de interconexão WAN entre os 9 roteadores, evidenciando o anel perimetral dos seis setores de produção e os enlaces centrais que interligam a Cloud e as redes de TI. Em complemento, a Figura~\ref{fig:cenario_real} reproduz a planta lógica integral renderizada diretamente a partir das coordenadas $(x, y)$ e enlaces extraídos do XML decodificado.
+A Figura~\ref{fig:malha_ospf} apresenta o diagrama vetorial da malha de interconexão WAN entre os 9 roteadores, evidenciando o anel perimetral dos seis setores de produção e os enlaces centrais que interligam a Cloud e as redes de TI. Em complemento, a Figura~\ref{fig:cenario_pt} exibe a captura direta da topologia implementada no Cisco Packet Tracer (com todos os enlaces ativos e áreas coloridas por domínio), enquanto a Figura~\ref{fig:cenario_real} apresenta o mapa esquemático completo gerado a partir das coordenadas lógicas $(x, y)$ dos 107 ativos.
 
 \input{sections/figuras/fig_malha_ospf}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth,height=0.66\textheight,keepaspectratio]{pics/cenario_no_packet_tracer.png}
+    \caption{Captura real da topologia completa no Cisco Packet Tracer 9.0.1 (\texttt{projeto\_final\_equipe\_08\_Lab\_SD.pkt}), evidenciando os 6 setores OT, a Cloud central, as 2 redes corporativas de TI e os enlaces ativos da malha OSPF.}
+    \label{fig:cenario_pt}
+\end{figure}
 
 \begin{figure}[H]
     \centering

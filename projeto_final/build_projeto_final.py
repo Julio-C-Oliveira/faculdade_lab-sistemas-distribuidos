@@ -47,6 +47,7 @@ ZIP_OUT = ENTREGAS_DIR / "projeto_final_equipe_08_Lab_SD.zip"
 RESERVED_PICS = {
     "Logo_UFPA.png",
     "cenario_real.png",
+    "cenario_no_packet_tracer.png",
     "fornalha.png",
     "prensa.png",
     "resfriamento.png",

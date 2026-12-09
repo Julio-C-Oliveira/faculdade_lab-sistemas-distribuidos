@@ -1,40 +1,145 @@
 \section{Contexto e Motivação}
 
-\begin{frame}{Por que descentralizar o monitoramento?}{Limitações do modelo centralizado frente a uma rede WAN real}
-  \begin{columns}[T,onlytextwidth]
-    \column{.48\textwidth}
-      \begin{alertblock}{Abordagem Centralizada (Clássica)}
+\begin{frame}{Monitoramento: Aprendizado Centralizado}{Limitações do modelo clássico frente a uma rede WAN real}
+  \begin{columns}[c,onlytextwidth]
+    \column{.55\textwidth}
+      \resizebox{\linewidth}{!}{%
+      \begin{tikzpicture}[
+        font=\sffamily\scriptsize,
+        lbl/.style={align=center, font=\sffamily\scriptsize},
+        pill/.style={rectangle, rounded corners=3pt, inner sep=2.5pt, font=\sffamily\tiny\bfseries}
+      ]
+        % Caixa de contorno fixa para alinhamento perfeito entre os dois slides
+        \useasboundingbox (-0.4,-1.15) rectangle (7.6,5.55);
+
+        % 3 Setores OT representativos (posições espelhadas)
+        \node (norte) at (1.0, 4.75) {\includegraphics[height=0.88cm]{assets/setor_norte.png}};
+        \node[lbl, below=-1pt of norte] {\textbf{Setor Norte}\\\tiny\textcolor{cookieMuted}{Dados brutos}};
+
+        \node (sul) at (1.0, 2.65) {\includegraphics[height=0.88cm]{assets/setor_sul.png}};
+        \node[lbl, below=-1pt of sul] {\textbf{Setor Sul}\\\tiny\textcolor{cookieMuted}{Dados brutos}};
+
+        \node (leste) at (1.0, 0.55) {\includegraphics[height=0.88cm]{assets/setor_leste.png}};
+        \node[lbl, below=-1pt of leste] {\textbf{Setor Leste}\\\tiny\textcolor{cookieAlert}{Sem detecção!}};
+
+        % Nuvem central (posição espelhada)
+        \node (cloud) at (6.3, 2.65) {\includegraphics[height=1.32cm]{assets/cloud.png}};
+        \node[lbl, below=1pt of cloud] {\textbf{Servidor Central}\\\tiny\textcolor{cookieAlert}{Treino + Inferência}};
+
+        % Fluxos pesados de dados brutos (setas grossas vermelhas)
+        \draw[-{Stealth[length=2.8mm]}, line width=2.2pt, color=cookieAlert]
+          (norte.east) -- node[above, sloped, font=\sffamily\tiny\bfseries, text=cookieAlert] {telemetria bruta (1 Hz)} (cloud.north west);
+
+        \draw[-{Stealth[length=2.8mm]}, line width=2.2pt, color=cookieAlert]
+          (sul.east) -- node[pill, fill=cookieAlert!15, draw=cookieAlert, text=cookieAlert] {Gargalo WAN} (cloud.west);
+
+        % Link rompido ilustrando ponto único de falha
+        \draw[dashed, line width=1.6pt, color=cookieAlert!70]
+          (leste.east) -- node[pill, pos=0.45, fill=white, draw=cookieAlert, text=cookieAlert] {$\times$ Queda WAN} (cloud.south west);
+
+        % Rodapé visual da figura
+        \node[pill, fill=cookieAlert!10, draw=cookieAlert!50, text=cookieAlert!90!black, minimum width=7.0cm] at (3.6, -0.82)
+          {Todos os 6 setores dependem da WAN para detectar anomalias};
+      \end{tikzpicture}}
+
+    \column{.42\textwidth}
+      \begin{alertblock}{Problemas do Modelo Centralizado}
         \footnotesize
         \begin{itemize}
           \item Todos os setores enviam \textbf{dados brutos} continuamente até a Cloud.
-          \item \textbf{Gargalo de banda} e sensibilidade a latência na WAN.
-          \item \textbf{Ponto único de falha:} se a WAN cai, o setor perde a detecção.
+          \item \textbf{Gargalo de banda} e alta sensibilidade à latência na WAN.
+          \item \textbf{Ponto único de falha:} se o enlace WAN cai, o setor perde a detecção.
           \item Exposição de dados operacionais (OT) fora da sub-rede local.
         \end{itemize}
       \end{alertblock}
+      \vspace{.35em}
+      \cookiebadge{Gargalo WAN} \hspace{.25em}
+      \cookiebadge{Ponto Único de Falha}
+  \end{columns}
 
-    \column{.48\textwidth}
-      \begin{exampleblock}{Abordagem Federada na Borda}
+  \note{
+    \begin{itemize}
+      \item Apresentar primeiro a dor do modelo tradicional: 6 setores enviando leituras brutas o tempo inteiro até a nuvem.
+      \item Apontar o link cortado no Setor Leste: se a WAN falhar, o setor fica cego para anomalias.
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}{Monitoramento: Aprendizado Federado}{Nossa solução: treinamento local na borda e troca apenas de pesos}
+  \begin{columns}[c,onlytextwidth]
+    \column{.55\textwidth}
+      \resizebox{\linewidth}{!}{%
+      \begin{tikzpicture}[
+        font=\sffamily\scriptsize,
+        lbl/.style={align=center, font=\sffamily\scriptsize},
+        pill/.style={rectangle, rounded corners=3pt, inner sep=2.5pt, font=\sffamily\tiny\bfseries},
+        edgebox/.style={rectangle, rounded corners=4pt, draw=cookieExample!70, fill=cookieExample!7, dashed, thick}
+      ]
+        % Mesma caixa de contorno do slide anterior (efeito antes/depois)
+        \useasboundingbox (-0.4,-1.15) rectangle (7.6,5.55);
+
+        % Caixas de borda local (dados ficam confinados na LAN /24)
+        \draw[edgebox] (-0.25, 3.90) rectangle (2.55, 5.45);
+        \draw[edgebox] (-0.25, 1.80) rectangle (2.55, 3.35);
+        \draw[edgebox] (-0.25, -0.30) rectangle (2.55, 1.25);
+
+        % 3 Setores OT + SBC/Sirene local (mesmas posições!)
+        \node (norte) at (0.65, 4.78) {\includegraphics[height=0.80cm]{assets/setor_norte.png}};
+        \node (sbcn)  at (1.85, 4.78) {\includegraphics[height=0.60cm]{assets/sbc.png}};
+        \node[lbl]    at (1.15, 4.13) {\textbf{Norte} · \tiny\textcolor{cookieExample}{dados locais}};
+
+        \node (sul)   at (0.65, 2.68) {\includegraphics[height=0.80cm]{assets/setor_sul.png}};
+        \node (sbcs)  at (1.85, 2.68) {\includegraphics[height=0.60cm]{assets/sbc.png}};
+        \node[lbl]    at (1.15, 2.03) {\textbf{Sul} · \tiny\textcolor{cookieExample}{dados locais}};
+
+        \node (leste) at (0.65, 0.58) {\includegraphics[height=0.80cm]{assets/setor_leste.png}};
+        \node (sirl)  at (1.85, 0.58) {\includegraphics[height=0.70cm]{assets/sirene.png}};
+        \node[lbl]    at (1.15, -0.07){\textbf{Leste} · \tiny\textcolor{cookieExample}{Sirene D0 ativa!}};
+
+        % Nuvem central (mesma posição!)
+        \node (cloud) at (6.3, 2.65) {\includegraphics[height=1.32cm]{assets/cloud.png}};
+        \node[lbl, below=1pt of cloud] {\textbf{SBC-Central}\\\tiny\textcolor{ufpaBlue}{FedAvg · Quórum 4/6}};
+
+        % Fluxos leves de pesos (UPDATE azul -> / GLOBAL verde <-)
+        \draw[-{Stealth[length=2.3mm]}, thick, color=ufpaBlue]
+          (2.60, 4.88) -- node[above, sloped, font=\sffamily\tiny\bfseries, text=ufpaBlue] {UPDATE (55 pesos)} (5.55, 3.22);
+        \draw[-{Stealth[length=2.3mm]}, thick, color=cookieExample]
+          (5.48, 2.98) -- node[below, sloped, font=\sffamily\tiny\bfseries, text=cookieExample] {GLOBAL} (2.60, 4.60);
+
+        \draw[-{Stealth[length=2.3mm]}, thick, color=ufpaBlue]
+          (2.60, 2.82) -- node[above, font=\sffamily\tiny\bfseries, text=ufpaBlue] {55 pesos via OSPF} (5.45, 2.82);
+        \draw[-{Stealth[length=2.3mm]}, thick, color=cookieExample]
+          (5.45, 2.50) -- node[below, font=\sffamily\tiny\bfseries, text=cookieExample] {modelo global} (2.60, 2.50);
+
+        % Mesmo corte WAN no Setor Leste — mas sistema segue operando!
+        \draw[dashed, thick, color=cookieAlert!65]
+          (2.60, 0.65) -- node[pill, pos=0.40, fill=white, draw=cookieExample, text=cookieExample] {Queda WAN (segue!)} (5.50, 2.05);
+
+        % Rodapé visual da figura
+        \node[pill, fill=cookieExample!12, draw=cookieExample!60, text=cookieExample!90!black, minimum width=7.0cm] at (3.6, -0.82)
+          {Dados brutos ficam na LAN \texttt{/24} · Sirene D0 atua sem depender da WAN};
+      \end{tikzpicture}}
+
+    \column{.42\textwidth}
+      \begin{exampleblock}{Vantagens do Modelo Federado}
         \footnotesize
         \begin{itemize}
           \item Dados brutos \textbf{nunca saem da LAN \texttt{/24}} de cada setor.
           \item Apenas um vetor compacto (\textbf{55 pesos}) cruza a malha OSPF.
           \item \textbf{Autonomia física:} sirene (\texttt{D0}) atua localmente mesmo em partição WAN.
-          \item Agregação tolerante a atrasos e quedas \parencite{mcmahan2017fedavg}.
+          \item Agregação por quórum tolerante a atrasos e quedas \parencite{mcmahan2017fedavg}.
         \end{itemize}
       \end{exampleblock}
+      \vspace{.35em}
+      \cookiebadge{Edge OT} \hspace{.2em}
+      \cookiebadge{55 Pesos} \hspace{.2em}
+      \cookiebadge{Autonomia D0}
   \end{columns}
-
-  \vfill
-  \cookiebadge{Sistemas Distribuídos} \hspace{.35em}
-  \cookiebadge{Edge OT} \hspace{.35em}
-  \cookiebadge{OSPFv2} \hspace{.35em}
-  \cookiebadge{Tolerância a Falhas}
 
   \note{
     \begin{itemize}
-      \item Abrir explicando o problema sob a ótica de redes: transportar telemetria bruta de 6 linhas industriais cria gargalo e dependência crítica da nuvem.
-      \item Destacar que a rede real no Packet Tracer (roteadores, saltos OSPF e quedas de cabo) faz parte ativa do experimento.
+      \item Ao passar do slide anterior para este, destacar o contraste: os setores e a nuvem estão no mesmo lugar, mas os dados brutos ficaram confinados na borda.
+      \item Enfatizar que mesmo com a queda WAN no Setor Leste, a sirene D0 dispara localmente e o SBC-Central segue fechando rodadas com o quórum de 4/6.
     \end{itemize}
   }
 \end{frame}
@@ -70,7 +175,7 @@
   \note{
     \begin{itemize}
       \item Mostrar o salto de escala em relação à versão inicial v1\_2setores.
-      \item Reforçar que todos os números foram auditados diretamente no XML do arquivo \texttt{.pkt} oficial.
+      \item Reforçar que todos os números refletem a topologia implementada no arquivo \texttt{.pkt} oficial.
     \end{itemize}
   }
 \end{frame}
