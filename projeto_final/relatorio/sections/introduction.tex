@@ -8,7 +8,7 @@ O paradigma de \textbf{Aprendizado Federado} (\textit{Federated Learning} — FL
 
 No âmbito da disciplina de \textbf{Laboratório de Sistemas Distribuídos}, o \textbf{Projeto Final} da Equipe 08 materializa esse ecossistema completo no simulador Cisco Packet Tracer 9.0.1 \cite{cisco_packet_tracer}, acoplando a camada de aplicação distribuída (treinamento federado, telemetria IoT, atuação local e observabilidade web) a uma infraestrutura de rede realista com roteamento dinâmico em malha \cite{kurose2013redes, tanenbaum2011redes}. Diferentemente de simulações puramente algorítmicas que abstraem o meio de transporte, aqui a topologia física, os saltos WAN, o balanceamento de caminhos de igual custo (ECMP), o endereçamento dinâmico (DHCP) e eventuais partições de enlace interferem diretamente na entrega dos pacotes de controle e na composição das rodadas do \textit{FedAvg}.
 
-\subsection{Objetivos e Evolução do Projeto}
+\subsection{Objetivos do Projeto}
 
 O projeto tem como objetivo principal projetar, implementar e auditar uma planta industrial distribuída de grande porte capaz de demonstrar quatro propriedades essenciais de sistemas distribuídos:
 
@@ -19,7 +19,7 @@ O projeto tem como objetivo principal projetar, implementar e auditar uma planta
     \item \textbf{Convivência TI/OT e observabilidade ponta a ponta:} monitoramento em tempo real via painel HTTP sem JavaScript hospedado no \texttt{SBC-Central} e embutido em portal corporativo no \texttt{Server-Web}, acessível tanto a partir das estações IHM de chão de fábrica quanto de smartphones Wi-Fi (via DHCP) e redes de TI (Administração e Engenharia).
 \end{enumerate}
 
-Em relação ao protótipo inicial da equipe (\texttt{v1\_2setores}, com 29 dispositivos, 3 roteadores e apenas 2 clientes federados), a topologia final auditada neste relatório foi expandida em $3{,}7\times$, alcançando \textbf{107 dispositivos ativos} (108 nós no XML incluindo o \textit{Power Distribution Device} auxiliar do simulador), \textbf{95 enlaces}, \textbf{9 roteadores} em malha OSPF, \textbf{6 clientes federados}, \textbf{1 núcleo Cloud} e \textbf{2 redes corporativas de TI}.
+A topologia final auditada neste relatório alcança \textbf{107 dispositivos ativos} (108 nós no XML incluindo o \textit{Power Distribution Device} auxiliar do simulador), \textbf{95 enlaces}, \textbf{9 roteadores} em malha OSPF, \textbf{6 clientes federados}, \textbf{1 núcleo Cloud} e \textbf{2 redes corporativas de TI}.
 
 \subsection{Organização deste Relatório}
 
